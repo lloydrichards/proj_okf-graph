@@ -16,8 +16,12 @@ const indexes = await Effect.runPromise(
       .map(({ path, version, entries }) => ({ path, version, entries }))
       .sort((a, b) => Order.String(a.path, b.path));
   }).pipe(
-    Effect.provide(OkfService.layer.pipe(Layer.provide(GitHubTreeDefault))),
-    Effect.provide(BunServices.layer),
+    Effect.provide(
+      OkfService.layer.pipe(
+        Layer.provide(GitHubTreeDefault),
+        Layer.provide(BunServices.layer),
+      ),
+    ),
   ),
 );
 
