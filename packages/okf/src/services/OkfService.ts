@@ -372,7 +372,10 @@ export class OkfService extends Context.Service<OkfService>()(
         const indexPaths = new Map<string, string>();
         for (const index of parsedIndexes) {
           indexPaths.set(index.path.replace(/\.md$/, ""), index.path);
-          indexPaths.set(index.path.replace(/index\.md$/, ""), index.path);
+          const directory = index.path.replace(/index\.md$/, "");
+          indexPaths.set(directory, index.path);
+          // Relative links to the root normalize to "./", while "/" becomes "".
+          if (directory === "") indexPaths.set("./", index.path);
         }
         const navigationTargets = new Set([...knownIds, ...indexPaths.keys()]);
         const indexFiles: ReadonlyArray<IndexFile> = parsedIndexes.map(
