@@ -15,3 +15,8 @@ export {
   SourceParseError,
   SourceResolveError,
 } from "./services/SourceResolver";
+export {
+  openSourceScope,
+  SourceScopeError,
+  type SourcePath,
+} from "./services/SourceScope";
