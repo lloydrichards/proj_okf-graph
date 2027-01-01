@@ -5,6 +5,8 @@ description: Write or update Open Knowledge Format (OKF) concepts when a reposit
 
 # Write durable OKF concepts
 
+For bundle cleanup or page retirement, use `okf-dream` when available.
+
 Read the primary evidence and likely owners together. Use the index to find candidates. Keep accepted rules, scope, exceptions, and rationale. Omit transient observations. If the answer is unchanged, leave the bundle and log alone. Report conflicts with implementation. Only a superseding decision changes policy.
 
 Put the complete rule where readers look for the answer. Give other affected concepts a Markdown link and any local action. Create a stable concept only when the answer needs its own home.

@@ -1,6 +1,6 @@
 ---
 name: okf-dream
-description: Reorganize an Open Knowledge Format (OKF) bundle after development. Use for periodic cleanup of handovers, overlapping concepts, and scattered observations. Supports review-only and unattended cleanup runs.
+description: Review and clean up Open Knowledge Format (OKF) bundles after source files change. Use for changed-source cleanup reviews, retiring pages, preserving reading routes, consolidating handovers and reorganizing overlapping concepts. Supports review-only and unattended cleanup runs.
 ---
 
 # Consolidate accumulated OKF knowledge
