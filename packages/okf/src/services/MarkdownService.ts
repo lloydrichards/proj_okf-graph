@@ -18,6 +18,7 @@ import type {
   Link,
   LinkReference,
   ListItem,
+  Nodes,
   PhrasingContent,
   Root,
   RootContent,
@@ -196,6 +197,21 @@ const mapDocument = (
   blocks: Arr.flatMap(tree.children, (node) => mapBlock(node, definitions)),
 });
 
+// Definitions apply document-wide, even inside lists and quotes. The first wins.
+const collectDefinitions = (tree: Root): ReadonlyMap<string, Definition> => {
+  const definitions = new Map<string, Definition>();
+  const visit = (node: Nodes): void => {
+    if (node.type === "definition" && !definitions.has(node.identifier)) {
+      definitions.set(node.identifier, node);
+    }
+    if ("children" in node) {
+      for (const child of node.children) visit(child);
+    }
+  };
+  visit(tree);
+  return definitions;
+};
+
 /** Recursively collect all link nodes from an AST node list */
 const collectLinks = (
   nodes: ReadonlyArray<RootContent>,
@@ -261,13 +277,7 @@ export class MarkdownService extends Context.Service<MarkdownService>()(
               }),
           });
 
-          const definitions = new Map(
-            tree.children.flatMap((node) =>
-              node.type === "definition"
-                ? [[node.identifier, node as Definition] as const]
-                : [],
-            ),
-          );
+          const definitions = collectDefinitions(tree);
 
           // Extract frontmatter via Option pipeline
           const yamlNode = Arr.findFirst(

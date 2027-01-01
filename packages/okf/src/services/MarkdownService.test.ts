@@ -81,6 +81,39 @@ describe("MarkdownService", () => {
     }).pipe(Effect.provide(MarkdownService.layer)),
   );
 
+  it.effect.each([
+    { kind: "blockquote", definition: '> [G]: ./guide.md "explains"' },
+    { kind: "list", definition: '- [G]: ./guide.md "explains"' },
+    { kind: "top level", definition: '[G]: ./guide.md "explains"' },
+  ])(
+    "uses the first definition ($kind) for both links and rendering",
+    ({ definition }) =>
+      Effect.gen(function* () {
+        const markdown = yield* MarkdownService;
+        const parsed = yield* markdown.parseDocument(
+          [
+            "[Guide][g]",
+            "",
+            "```md",
+            "[g]: ./example.md",
+            "```",
+            "",
+            definition,
+            "",
+            '[g]: ./other.md "overrides"',
+          ].join("\n"),
+        );
+
+        expect(parsed.links).toEqual([
+          { label: "Guide", target: "./guide.md", title: "explains" },
+        ]);
+        expect(parsed.document.blocks[0]).toMatchObject({
+          _tag: "Paragraph",
+          children: [{ _tag: "Link", url: "./guide.md", title: "explains" }],
+        });
+      }).pipe(Effect.provide(MarkdownService.layer)),
+  );
+
   it.effect("should parse a GFM table with column alignment", () =>
     Effect.gen(function* () {
       const markdown = yield* MarkdownService;
