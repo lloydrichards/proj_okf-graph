@@ -4,6 +4,7 @@ import {
   ConceptLink,
   emptyOkfMetadata,
   hasExplicitUtcOffset,
+  type IndexEntry,
   type IndexFile,
   IndexFrontmatter,
   type LogFile,
@@ -133,10 +134,12 @@ export class OkfService extends Context.Service<OkfService>()(
         rel: string,
         content: string,
       ) {
-        const parsed = yield* md.parse(content);
+        const { document, links, frontmatter } =
+          yield* md.parseDocument(content);
+        const index = { path: rel, content, document, links };
 
-        if (Option.isNone(parsed.frontmatter)) {
-          return { path: rel, content } satisfies IndexFile;
+        if (Option.isNone(frontmatter)) {
+          return index;
         }
 
         if (rel !== "index.md") {
@@ -146,13 +149,12 @@ export class OkfService extends Context.Service<OkfService>()(
         }
 
         return yield* Schema.decodeUnknownEffect(IndexFrontmatter)(
-          parsed.frontmatter.value,
+          frontmatter.value,
           { onExcessProperty: "error" },
         ).pipe(
           Effect.map(({ okf_version }) => ({
-            path: rel,
-            content,
-            ...(okf_version ? { version: okf_version } : {}),
+            ...index,
+            version: okf_version,
           })),
           Effect.mapError(
             (error) => new MarkdownParseError({ reason: String(error) }),
@@ -281,7 +283,10 @@ export class OkfService extends Context.Service<OkfService>()(
             ),
         );
 
-        const [indexFiles, indexIssues] = Arr.partition(indexResults, (r) => r);
+        const [parsedIndexes, indexIssues] = Arr.partition(
+          indexResults,
+          (r) => r,
+        );
         const [logFiles, logIssues] = Arr.partition(logResults, (r) => r);
 
         // 5. Parse each concept file once. Retain the document structure in the
@@ -363,14 +368,40 @@ export class OkfService extends Context.Service<OkfService>()(
           }),
         );
 
-        // 7. Extract version from root index file if present
-        const rootVersion = Arr.findFirst(
-          indexFiles,
-          (f) => f.path === "index.md",
-        ).pipe(
-          Option.flatMap((idx) => Option.fromNullishOr(idx.version)),
-          Option.getOrUndefined,
+        // Directory links and explicit index links name the same navigation page.
+        const indexPaths = new Map<string, string>();
+        for (const index of parsedIndexes) {
+          indexPaths.set(index.path.replace(/\.md$/, ""), index.path);
+          indexPaths.set(index.path.replace(/index\.md$/, ""), index.path);
+        }
+        const navigationTargets = new Set([...knownIds, ...indexPaths.keys()]);
+        const indexFiles: ReadonlyArray<IndexFile> = parsedIndexes.map(
+          ({ links, ...index }) => {
+            const resolve = classifyLink(
+              index.path.replace(/\.md$/, ""),
+              navigationTargets,
+            );
+            const entries = links.map((raw): IndexEntry => {
+              const link = resolve(raw);
+              const entry = {
+                label: raw.label,
+                href: raw.target,
+                title: raw.title,
+              };
+              if (link._tag !== "internal") {
+                return { ...entry, kind: link._tag, target: link.target };
+              }
+              const indexPath = indexPaths.get(link.target);
+              return indexPath === undefined
+                ? { ...entry, kind: "concept", target: link.target }
+                : { ...entry, kind: "index", target: indexPath };
+            });
+            return { ...index, entries };
+          },
         );
+        const rootVersion = indexFiles.find(
+          (file) => file.path === "index.md",
+        )?.version;
 
         return {
           root: displayRoot,
@@ -422,35 +453,16 @@ export class OkfService extends Context.Service<OkfService>()(
 
           const qualityIssues = Arr.flatMap(bundle.concepts, conceptWarnings);
 
-          const knownIndexTargets = new Set([
-            ...Arr.map(bundle.concepts, (concept) => concept.id),
-            ...Arr.flatMap(bundle.indexFiles, (index) => [
-              pipe(index.path, Str.replace(/\.md$/, "")),
-              pipe(index.path, Str.replace(/index\.md$/, "")),
-            ]),
-          ]);
-          const indexLinkIssues = yield* Effect.forEach(
-            bundle.indexFiles,
-            Effect.fnUntraced(function* (index) {
-              const parsed = yield* md.parse(index.content);
-              const sourceId = pipe(
-                index.path,
-                Str.replace(/index\.md$/, "index"),
-              );
-              return pipe(
-                parsed.links,
-                Arr.map(classifyLink(sourceId, knownIndexTargets)),
-                Arr.filter((link) => link._tag === "broken"),
-                Arr.map((link) => ({
-                  id: `${index.path}->${link.target}`,
-                  source: "index" as const,
-                  reason: `Broken internal link from ${index.path} to ${link.target}`,
-                  severity: "warning" as const,
-                })),
-              );
-            }),
-            { concurrency: "unbounded" },
-          ).pipe(Effect.map(Arr.flatten));
+          const indexLinkIssues = bundle.indexFiles.flatMap((index) =>
+            index.entries
+              .filter((entry) => entry.kind === "broken")
+              .map(({ target }) => ({
+                id: `${index.path}->${target}`,
+                source: "index" as const,
+                reason: `Broken internal link from ${index.path} to ${target}`,
+                severity: "warning" as const,
+              })),
+          );
 
           const issues: ValidationResult["issues"] = [
             ...linkIssues,
