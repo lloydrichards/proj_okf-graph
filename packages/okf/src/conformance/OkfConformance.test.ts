@@ -183,6 +183,42 @@ describe("OKF v0.2 conformance", () => {
     );
 
     it.effect(
+      "uses nested reference definitions for graph edges and warnings",
+      () =>
+        Effect.gen(function* () {
+          const root = yield* makeBundle({
+            "guide.md": concept("type: Guide"),
+            "notes/task.md": concept(
+              "type: Note",
+              '[Guide][g] and [details][d].\n\n> [g]: ../guide.md "requires"\n> [d]: ./missing.md\n',
+            ),
+          });
+          const okf = yield* OkfService;
+          const { graph } = yield* okf.make(root);
+          expect(
+            Array.from(Graph.edges(graph.graph), ([, edge]) => edge.data),
+          ).toEqual([
+            {
+              kind: "concept-link",
+              sourceId: "notes/task",
+              targetId: "guide",
+              label: "Guide",
+              relation: "requires",
+            },
+          ]);
+          const result = yield* okf.validate(root);
+          expect(result.valid).toBe(true);
+          expect(result.issues).toMatchObject([
+            {
+              id: "notes/task->notes/missing",
+              source: "graph",
+              severity: "warning",
+            },
+          ]);
+        }).pipe(Effect.provide(TestLayer)),
+    );
+
+    it.effect(
       "should warn without invalidating when a concept link is broken",
       () =>
         Effect.gen(function* () {
@@ -313,6 +349,21 @@ describe("OKF v0.2 conformance", () => {
 
         expect(error).toBeInstanceOf(BundleInvalid);
         expect(error).toMatchObject({ issues: [{ file: "nested/index.md" }] });
+      }).pipe(Effect.provide(TestLayer)),
+    );
+
+    it.effect("allows an index to omit a standalone bibliography", () =>
+      Effect.gen(function* () {
+        const root = yield* makeBundle({
+          "index.md": "[Care](./care.md)\n",
+          "care.md": concept("type: Guide"),
+          "sources.md": concept("type: Reference"),
+        });
+        const okf = yield* OkfService;
+
+        const result = yield* okf.validate(root);
+        expect(result.valid).toBe(true);
+        expect(result.issues).toEqual([]);
       }).pipe(Effect.provide(TestLayer)),
     );
 
