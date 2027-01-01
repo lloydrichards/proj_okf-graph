@@ -13,4 +13,8 @@ In v0.2, cite evidence in `sources` with a concept-relative `resource`. Reuse ci
 
 For evidence files outside the bundle, keep the path only in `sources` and cite the decision or section in prose.
 
+For a changed source file, use the local CLI when available. Run `okf-graph sources affected <bundle> --root <repo> --files <path> --json` with repository-relative paths. Repeat `--files` for both sides of a rename. Check direct citations and coverage gaps. If unsupported, search by filename or source ID and resolve each resource from its concept directory.
+
+Read the changed evidence and related decisions even if the lookup finds no match. Report missing or unexamined evidence. Stay inside the authorized root and leave remote references alone. For a move alone, repair only the affected resources, preserve fragments and source IDs, then check both paths again.
+
 Run the repository's OKF check or, with Bun available, `npx --yes okf-graph@latest validate "<bundle-path>" --json`. Report placement, evidence, findings, and open questions.
