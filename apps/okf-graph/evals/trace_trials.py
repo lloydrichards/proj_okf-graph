@@ -55,6 +55,10 @@ def run_trial(box, skill, case, number, target, model, effort, discovery, skill_
     dest.mkdir()
     work = box / "workspace"
     shutil.copytree(ROOT / case["files"][0], work)
+    if case.get("local_cli"):
+        cli = work / "okf-graph"
+        cli.write_text('#!/bin/sh\nexec bun ' + shlex.quote(str(APP / "dist/index.js")) + ' "$@"\n')
+        cli.chmod(0o755)
     if skill == "okf-validate" and case["id"] == 1:
         with (work / "bundle/index.md").open("a") as index:
             index.write("\nSee the [runbook](./missing-runbook.md).\n")
@@ -77,6 +81,8 @@ def run_trial(box, skill, case, number, target, model, effort, discovery, skill_
 
     before = snapshot(work)
     prompt = "Work in the current repository. "
+    if case.get("local_cli"):
+        prompt += "The local CLI is ./okf-graph. "
     if discovery == "directory":
         prompt += ("Choose among the three installed skills under .agents/skills using their "
                    "descriptions and follow the applicable one. ")

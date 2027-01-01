@@ -13,6 +13,10 @@ Start at the index. Gather the affected concepts, their sources, and references 
 
 Synthesize only what the evidence supports. Repeated recovery after an intervention establishes an observation across those incidents. Cause, safety, and operating policy each need their own evidence. If implementation and tests contradict an accepted decision, document current behavior, preserve the decision, and flag the difference. Change decision history only when a later accepted decision supersedes it.
 
+When reviewing changed files, use the local `okf-graph sources affected <bundle> --root <repo> --files <path> --json` with repository-relative paths. Repeat `--files` for each path, including both names after a move. If unsupported, search by filename or source ID and resolve citations from each concept directory.
+
+Separate direct citations from related decisions. Inspect the changed evidence, index and governing records even when no citation matches. Report coverage gaps and keep remote or out-of-scope resources unexamined. A code change alone cannot supersede accepted policy.
+
 ## Reorganize and verify
 
 Merge, split, move, create, rename, or delete concepts as needed. Delete a page outright when nothing durable remains. Repair the index, incoming links, and heading references. For a known external consumer, keep a pointer to the replacement concept or flag the migration it needs. An index provides navigation and cannot serve as the target concept for that pointer.

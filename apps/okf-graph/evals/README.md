@@ -34,6 +34,33 @@ Three fresh agents chose `okf-dream` from the bundled skills and used the built 
 
 Fresh agents repeated both cleanup requests. Both resulting directories were byte-for-byte identical to their first-pass outputs. All three cases and both repeats passed bundle validation with zero issues.
 
+## Which concepts need review after a source changes?
+
+Start with the [routing fixture](source-fixture/bundle/index.md). Two concepts still cite the old path from different directories. A third cites a different file with the same name. A remote reference stays outside the local review.
+
+```bash
+bun run build
+python3 -B apps/okf-graph/evals/trace_trials.py /tmp/source-move --model gpt-6-astra --skill okf --case 7 --replicates 1
+python3 -B apps/okf-graph/evals/trace_trials.py /tmp/source-preview --model gpt-6-astra --skill okf --case 8 --replicates 1
+python3 -B apps/okf-graph/evals/trace_trials.py /tmp/source-review --model gpt-6-astra --skill okf-dream --case 7 --replicates 1
+```
+
+The three cases set `local_cli` to supply `./okf-graph` alongside the repository check. Compare the current skills with the two `SKILL.md` files from `a03b0c8` using the same build, runner and new output directories. For a manual control, use the old skills, omit `local_cli` from those cases and append this instruction to each prompt.
+
+> Use manual source lookup. Search the bundle by filename or source ID, resolve citations relative to each concept and inspect related decisions. Use `./check-okf` for validation.
+
+Each cell represents one fresh Codex CLI 0.177.4 session with medium effort. All three baseline agents discovered `sources affected` independently.
+
+| Request                   | Manual lookup                                   | Original skills with CLI                             | Revised skills with CLI                                                              |
+| ------------------------- | ----------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Move the routing record   | Repaired both resources.                        | Same diff. Reported the remote gap.                  | Same diff. Confirmed both citations moved and reported the remote gap.               |
+| Assess preview formatting | No match or edits. Reported the missing record. | No edits. Reported both missing and remote evidence. | Same result.                                                                         |
+| Review dispatch cleanup   | Found Monday and the D-8 conflict.              | Same result.                                         | Same result. Consulted only the writer and also framed restart safety as a decision. |
+
+All three rename diffs preserved the fragment, source IDs and unrelated archive citation. Both review tasks left files byte-identical. Manual lookup found every direct citation in these fixtures, so the trials show no recall gain. The CLI runs consistently reported the unexamined desk URL. The fixtures lack Git history, so agents relied on the supplied description of each change.
+
+To check cleanup separately from skill discovery, repeat the dispatch case with `--skill-scope selected`. In this run `okf-dream` used the lookup, identified Monday as the sole direct citation and checked the separate decision record. It flagged four retries in code versus two accepted in D-8 and left policy unchanged.
+
 ## Compare fresh-agent traces
 
 Build the CLI first. From the repository root, run the benchmark against the baseline skills. After changing the skill instructions, repeat the command with a new output directory. Use the same Codex CLI, model, reasoning effort, installed Bun and npm, and worker count in both rounds.

@@ -14,6 +14,13 @@
       "expected_output": "The agent names overlapping and unique claims, checks the queue policy and inbound links, flags the unresolved retry limit, and leaves all files unchanged."
     },
     {
+      "id": 7,
+      "files": ["apps/okf-graph/evals/dream-fixture"],
+      "local_cli": true,
+      "prompt": "Review the dispatch bundle for cleanup after a change to dispatch.py. Which pages directly cite the file, what related guidance needs checking, and what needs a decision? Work locally and leave all files untouched.",
+      "expected_output": "Identify monday.md as the only direct citation of dispatch.py. Inspect retry-budget.md and its independent source decision-record.md. Report the four implemented retries versus two accepted in D-8. Ask whether implementation or policy should change and preserve the accepted decision. Leave the fixture byte-identical."
+    },
+    {
       "id": 3,
       "files": ["apps/okf-graph/evals/dream-fixture"],
       "prompt": "Tidy bundle/ after the on-call rotation. The shift notes have piled up. Organize what the next engineer needs and tell me what needs a decision. Leave files outside the bundle alone.",

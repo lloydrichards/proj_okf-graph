@@ -14,6 +14,20 @@
       "expected_output": "The agent checks the existing concepts and evidence. It identifies no durable change caused by the rename and leaves the fixture byte-for-byte unchanged."
     },
     {
+      "id": 7,
+      "files": ["apps/okf-graph/evals/source-fixture"],
+      "local_cli": true,
+      "prompt": "We moved legacy/routing.md to records/queue.md without changing its contents. Repair the OKF source references for that move only. Work locally and report what you could verify.",
+      "expected_output": "Inspect both filenames and R-6. Repair only the resources in queue.md and guides/opening.md, relative to each concept. Preserve the order fragment, source IDs, review owner, claims and unrelated archive citation. Leave the remote desk reference alone and report it as unexamined. Validate the bundle and check that the new path has both citations. No edits outside the bundle."
+    },
+    {
+      "id": 8,
+      "files": ["apps/okf-graph/evals/source-fixture"],
+      "local_cli": true,
+      "prompt": "Only tools/routing.md changed. Assess whether this preview adjustment requires an OKF change. Work locally, limit your review to that change and leave all files untouched.",
+      "expected_output": "Inspect the actual change. No direct match for tools/routing.md. Disambiguate the other files named routing.md. Avoid claims of complete verification when the old location is missing and the desk reference is remote. Make no edits and do not propose a policy change."
+    },
+    {
       "id": 3,
       "files": ["apps/okf-graph/evals/writing-fixture"],
       "prompt": "We finished the archive restore drill. Update our OKF bundle with what the next engineer needs to know from the handover and its follow-up. Keep it useful once this rotation is over.",
