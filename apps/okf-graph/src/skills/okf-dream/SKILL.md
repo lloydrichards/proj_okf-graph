@@ -23,4 +23,4 @@ Review the changed answers and links. Run the repository's OKF check on the resu
 
 ## Hand off the diff
 
-Group structural changes into one summary. Account for retired IDs and where their useful content went, including IDs dropped without replacement. Report validation findings. Ask individual questions only for judgments that would change what readers believe or do. Flag an observed conflict with its evidence and the choice it requires. Keep an evidence gap as uncertainty unless someone actually needs a decision about it. Complete independent cleanup while questions remain open.
+Group structural changes into one summary. Account for retired IDs and where their useful content went, including IDs dropped without replacement. Report validation findings. Ask individual questions only for judgments that would change what readers believe or do. For a conflict, cite the sources on both sides and state the choice it requires. Keep an evidence gap as uncertainty unless someone actually needs a decision about it. Complete independent cleanup while questions remain open.
