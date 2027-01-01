@@ -306,7 +306,22 @@ export const Concept = Schema.Struct({
 
 export type Concept = typeof Concept.Type;
 
+/** An authored link. Keep the Markdown destination even when resolution fails. */
+export const IndexEntry = Schema.Struct({
+  label: Schema.String,
+  href: Schema.String,
+  title: Schema.optional(Schema.String),
+  kind: Schema.Literals(["concept", "index", "external", "broken"]),
+  target: Schema.String,
+});
+
+/** The target is a concept ID, index path, external URI or unresolved ID. */
+export type IndexEntry = typeof IndexEntry.Type;
+
+/** A navigation page with its entries in Markdown order, including repeats. */
 export const IndexFile = Schema.Struct({
+  entries: Schema.Array(IndexEntry),
+  document: MarkdownDocument,
   path: Schema.String,
   content: Schema.String,
   version: Schema.optional(Schema.String),

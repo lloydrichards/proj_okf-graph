@@ -308,6 +308,78 @@ describe("OKF v0.2 conformance", () => {
   });
 
   describe("§8, §9, and §12 — reserved files and versioning", () => {
+    it.effect("keeps ordered index entries separate from concept edges", () =>
+      Effect.gen(function* () {
+        const root = yield* makeBundle({
+          "index.md": [
+            "---",
+            'okf_version: "0.2"',
+            "---",
+            "[Notes](./notes/) and [Again](notes/index.md)",
+            "",
+            "- [Read **this**][guide]",
+            "- [Website](https://example.org)",
+            "- `[Example](missing.md)`",
+            "",
+            '> [guide]: ./notes/guide.md#use "start here"',
+          ].join("\n"),
+          "notes/index.md":
+            "[Local](guide.md) [Back](/index.md) [Missing](./lost.md#part)",
+          "notes/guide.md": concept("type: Guide"),
+        });
+        const okf = yield* OkfService;
+        const { bundle, graph } = yield* okf.make(root);
+        const index = bundle.indexFiles.find(
+          (file) => file.path === "index.md",
+        );
+        expect(index?.version).toBe("0.2");
+        expect(index?.entries).toEqual([
+          {
+            kind: "index",
+            label: "Notes",
+            href: "./notes/",
+            target: "notes/index.md",
+          },
+          {
+            kind: "index",
+            label: "Again",
+            href: "notes/index.md",
+            target: "notes/index.md",
+          },
+          {
+            kind: "concept",
+            label: "Read this",
+            href: "./notes/guide.md#use",
+            title: "start here",
+            target: "notes/guide",
+          },
+          {
+            kind: "external",
+            label: "Website",
+            href: "https://example.org",
+            target: "https://example.org",
+          },
+        ]);
+        expect(
+          bundle.indexFiles.find((file) => file.path === "notes/index.md")
+            ?.entries,
+        ).toMatchObject([
+          { kind: "concept", target: "notes/guide" },
+          { kind: "index", target: "index.md" },
+          { kind: "broken", href: "./lost.md#part", target: "notes/lost" },
+        ]);
+        expect(Array.from(Graph.edges(graph.graph))).toEqual([]);
+        expect((yield* okf.validate(root)).issues).toEqual([
+          {
+            id: "notes/index.md->notes/lost",
+            source: "index",
+            severity: "warning",
+            reason: "Broken internal link from notes/index.md to notes/lost",
+          },
+        ]);
+      }).pipe(Effect.provide(TestLayer)),
+    );
+
     it.effect("should expose version 0.2 when the root index declares it", () =>
       Effect.gen(function* () {
         const root = yield* makeBundle({

@@ -1,4 +1,4 @@
-import { MarkdownService, OkfService } from "@repo/okf";
+import { OkfService } from "@repo/okf";
 import { Console, Effect, Terminal } from "effect";
 import { Command } from "effect/cli";
 import { Box } from "effect-boxes";
@@ -7,7 +7,6 @@ import { MarkdownBox } from "../component/ui/Markdown";
 
 export const index = Command.make("index", { bundlePath }, ({ bundlePath }) =>
   Effect.gen(function* () {
-    const markdown = yield* MarkdownService;
     const okf = yield* OkfService;
     const terminal = yield* Terminal.Terminal;
     const terminalWidth = yield* terminal.columns;
@@ -18,7 +17,6 @@ export const index = Command.make("index", { bundlePath }, ({ bundlePath }) =>
     yield* Effect.forEach(
       bundle.indexFiles,
       Effect.fnUntraced(function* (file) {
-        const { document } = yield* markdown.parseDocument(file.content);
         const content = yield* Box.renderPretty(
           Box.vcat(
             [
@@ -27,7 +25,7 @@ export const index = Command.make("index", { bundlePath }, ({ bundlePath }) =>
                 1,
                 Box.left,
               ),
-              MarkdownBox(document, width),
+              MarkdownBox(file.document, width),
             ],
             Box.left,
           ),
