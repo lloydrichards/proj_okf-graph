@@ -66,7 +66,7 @@ const affected = Command.make(
     }),
 ).pipe(
   Command.withDescription(
-    "Find direct citations to changed files in a local bundle [experimental]",
+    "Find direct citations to changed files in a stable local checkout [experimental]",
   ),
 );
 

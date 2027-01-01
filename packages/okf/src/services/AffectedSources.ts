@@ -39,11 +39,16 @@ export type AffectedSources = {
 
 const isConcept = Schema.is(Schema.toEncoded(ConceptFrontmatter));
 const isSource = Schema.is(OkfSource);
+const hasResource = Schema.is(
+  Schema.Struct({ resource: OkfSource.fields.resource }),
+);
 
 /**
  * Inspect local Markdown frontmatter without loading a remote bundle or
  * reading cited evidence. Decode entries separately so one malformed source
  * does not erase a valid sibling. No match implies nothing about policy.
+ * Use a stable checkout. Directory listing and file reads are separate
+ * operations and cannot guard against concurrent replacement of a path.
  */
 export const findAffectedSources = Effect.fn("findAffectedSources")(function* (
   repositoryRoot: string,
@@ -143,7 +148,7 @@ export const findAffectedSources = Effect.fn("findAffectedSources")(function* (
       continue;
     }
     for (const [index, source] of data.sources.entries()) {
-      if (!isSource(source)) {
+      if (!hasResource(source)) {
         gaps.push({
           file,
           index,
@@ -152,7 +157,18 @@ export const findAffectedSources = Effect.fn("findAffectedSources")(function* (
         });
         continue;
       }
-      const { resource, id } = source;
+      const { resource } = source;
+      const id =
+        "id" in source && typeof source.id === "string" ? source.id : undefined;
+      if (!isSource(source)) {
+        gaps.push({
+          file,
+          index,
+          resource,
+          status: "unexamined",
+          reason: "Invalid optional source metadata",
+        });
+      }
       const result = yield* scope.resolveCitation(file, resource);
       if ("path" in result) {
         byPath.get(result.path)?.push({
