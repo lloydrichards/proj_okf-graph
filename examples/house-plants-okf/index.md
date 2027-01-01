@@ -16,6 +16,7 @@ A medium-sized Open Knowledge Format bundle for exploring houseplant care, diagn
 - [Propagation](./propagation/) - Methods for making new plants.
 - [Workflows](./workflows/) - Practical care and troubleshooting procedures.
 - [Safety](./safety/) - Pet toxicity and ingestion-response concepts.
+- [Sources](./sources.md) - References for checking plant care and safety guidance.
 
 ## Useful Graph Starting Points
 
