@@ -12,6 +12,7 @@ import { evaluate } from "./commands/eval";
 import { graph, GraphConceptNotFound } from "./commands/graph";
 import { impactArgs } from "./commands/impact";
 import { skill } from "./commands/skill";
+import { sources } from "./commands/sources";
 import { validate, ValidateCommandFailed } from "./commands/validate";
 import { DevToolsLive } from "./observability/DevTools";
 
@@ -24,6 +25,7 @@ const AllCommands = Command.withSubcommands([
   validate,
   evaluate,
   skill,
+  sources,
 ]);
 
 const RuntimeLayers = Layer.mergeAll(

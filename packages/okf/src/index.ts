@@ -20,3 +20,8 @@ export {
   SourceScopeError,
   type SourcePath,
 } from "./services/SourceScope";
+export {
+  findAffectedSources,
+  type AffectedSources,
+  type SourceCitation,
+} from "./services/AffectedSources";

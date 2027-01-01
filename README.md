@@ -49,6 +49,28 @@ okf-graph --help
 
 GitHub tree URLs resolve the ref on each run and load the bundle into memory without creating a local checkout. For private repositories or authenticated API limits, set `GH_TOKEN` or `GITHUB_TOKEN` to a token with repository contents read access. Local directory inputs read the filesystem directly. Git URLs in the form `<repo>#<ref>:<path>` use the existing checkout cache.
 
+## Find concepts that cite changed files
+
+```bash
+okf-graph sources affected bundle --root apps/okf-graph/evals/dream-fixture \
+  --files dispatch.py --files decision-record.md --json
+```
+
+The Monday handover cites `dispatch.py`. The retry decision cites `decision-record.md`. Inspect both before deciding whether a change in code affects the accepted policy.
+
+This experimental lookup requires a local repository directory. Supply the bundle and each changed filename relative to `--root`. Repeat `--files` for both sides of a rename. Citations resolve from the concept directory, ignoring query strings and fragments. The command reads bundle Markdown and inspects file metadata. It skips symlinks below the root and never fetches remote resources.
+
+The `files` array follows input order. Each direct match includes a concept ID, zero-based `sources` index, original resource and optional source ID. `gaps` lists incomplete coverage across the whole bundle. Check it even when no citations match.
+
+| Status         | Meaning                                                                       |
+| -------------- | ----------------------------------------------------------------------------- |
+| `present`      | A local file exists.                                                          |
+| `missing`      | A deleted or missing file can still match its former path.                    |
+| `out-of-scope` | A path crosses the boundary, uses a symlink or is absolute.                   |
+| `unexamined`   | The lookup could not inspect a path, page or citation, including remote URLs. |
+
+Omit `--json` for text. Missing matches and coverage gaps are successful reports. An invalid root or bundle directory exits with an error.
+
 ## Choose an OKF skill
 
 | Skill          | When to use it                                                                        |
