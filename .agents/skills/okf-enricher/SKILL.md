@@ -21,7 +21,7 @@ Load this skill when asked to:
 Pairs with:
 
 - **okf-builder** - Build the bundle first, then enrich
-- **okf-validator** - Validate after enrichment
+- **okf-validate** - Validate after enrichment
 
 ## The Target: What You're Writing
 
@@ -322,7 +322,7 @@ Body unchanged. Only `description` and `tags` were modified.
 
 - Sync descriptions back to external systems
 - Generate descriptions from raw data (needs structured content)
-- Validate the bundle (use okf-validator)
+- Validate the bundle (use okf-validate)
 - Build bundles from scratch (use okf-builder)
 
 ## Output to User
@@ -332,7 +332,7 @@ After enrichment, report:
 1. **What was enriched:** How many concepts had descriptions added/improved
 2. **What was skipped:** How many already had good descriptions
 3. **Coverage change:** Before and after percentages
-4. **Suggest next steps:** Run okf-validator, review descriptions
+4. **Suggest next steps:** Run okf-validate, review descriptions
 
 **Example:**
 
@@ -347,6 +347,6 @@ Enriched bundle at ./knowledge-base/
 📊 Coverage: 70% → 100% (40/40 concepts with descriptions)
 
 Next steps:
-  - Run okf-validator to check the bundle
+  - Run okf-validate to check the bundle
   - Review descriptions in concepts/api/ (most changes there)
 ```
