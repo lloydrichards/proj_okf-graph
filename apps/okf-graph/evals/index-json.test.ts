@@ -5,10 +5,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const cli = fileURLToPath(new URL("../index.ts", import.meta.url));
+const prototype = fileURLToPath(new URL("./index-json.ts", import.meta.url));
 
-function readIndex(path: string, ...flags: string[]) {
-  const result = spawnSync("bun", [cli, "bundle", "index", path, ...flags], {
+function readIndex(path: string) {
+  const result = spawnSync("bun", [prototype, path], {
     encoding: "utf8",
   });
   expect(result.stderr).toBe("");
@@ -34,7 +34,7 @@ it("sorts index paths and preserves authored links without leaking bodies", () =
     writeFileSync(join(root, "guides/index.md"), "No entries yet.");
     writeFileSync(join(root, "other.md"), "---\ntype: Note\n---\nUnlisted");
 
-    expect(JSON.parse(readIndex(root, "--json"))).toEqual({
+    expect(JSON.parse(readIndex(root))).toEqual({
       indexes: [
         { path: "guides/index.md", entries: [] },
         {
@@ -63,9 +63,6 @@ it("sorts index paths and preserves authored links without leaking bodies", () =
         },
       ],
     });
-    const pretty = readIndex(root);
-    expect(pretty).toContain("Welcome");
-    expect(pretty).toContain("guides/index.md");
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -75,7 +72,7 @@ it("returns an empty inventory when there are no indexes", () => {
   const root = mkdtempSync(join(tmpdir(), "okf-no-index-"));
   try {
     writeFileSync(join(root, "note.md"), "---\ntype: Note\n---\n");
-    expect(JSON.parse(readIndex(root, "--json"))).toEqual({ indexes: [] });
+    expect(JSON.parse(readIndex(root))).toEqual({ indexes: [] });
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

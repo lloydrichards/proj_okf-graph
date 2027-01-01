@@ -153,7 +153,7 @@ def index_context(case, mode):
         raw = (bundle / "index.md").read_bytes()
         context = raw.decode()
     else:
-        raw = subprocess.check_output(["bun", APP / "dist/index.js", "bundle", "index", bundle, "--json"])
+        raw = subprocess.check_output(["bun", APP / "evals/index-json.ts", bundle])
         root = next(page for page in json.loads(raw)["indexes"] if page["path"] == "index.md")
         context = json.dumps([[e["label"], e["href"]] for e in root["entries"]], separators=(",", ":"))
     return context, dict(mode=mode, source_bytes=len(raw), context_bytes=len(context.encode()),

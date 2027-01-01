@@ -91,7 +91,7 @@ Use `--skill-scope none` for controls and `--case 1` or `--case 3` for the two l
 
 ### Does a compact root index help the writer choose a page?
 
-Keep index context opt-in. Across six fresh trials, the writer chose the same owners and read the root index and every concept in its fixture once, even when the prompt already included the index. These small fixtures give no evidence that preloading the links saves a read.
+Keep the JSON prototype in the evaluation harness. The original CLI trials did not meet the [retention criteria in #43](https://github.com/lloydrichards/proj_okf-graph/issues/43), so the published CLI keeps its Markdown view. Across six fresh trials, the writer chose the same owners and read the root index and every concept in its fixture once, even when the prompt already included the index. These small fixtures give no evidence that preloading the links saves a read.
 
 After building the CLI, run case 3 and repeat with case 4. Use a fresh output directory for each run. Omit `--index-context` for the usual on-demand workflow or use `markdown` for the full root page.
 
@@ -99,6 +99,8 @@ After building the CLI, run case 3 and repeat with case 4. Use a fresh output di
 python3 apps/okf-graph/evals/trace_trials.py /tmp/okf-writing-json \
   --model gpt-6-astra --skill okf --case 3 --replicates 1 --index-context json
 ```
+
+Run `bun apps/okf-graph/evals/index-json.ts examples/house-plants-okf` to inspect the local prototype. It preserves authored link order and repeated links while omitting page bodies. The numbers below used the original bundled CLI prototype. The standalone script has different startup costs.
 
 The JSON trial extracts only the root's ordered label and href pairs. The runner records source bytes, excerpt bytes and one preparation time per batch in `index-context.json`. Prompt bytes include the request and any excerpt. Command output includes subsequent index reads, skills, checks and errors. The last column sums prompt and command output bytes.
 
