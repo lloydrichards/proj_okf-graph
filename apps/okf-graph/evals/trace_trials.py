@@ -145,6 +145,21 @@ def run_trial(box, skill, case, number, target, model, effort, discovery, skill_
     return proc.returncode == 0 and turns > 0
 
 
+def index_context(case, mode):
+    """Compare the fixture's root Markdown with a compact view of its authored links."""
+    bundle = ROOT / case["files"][0] / "bundle"
+    start = time.monotonic()
+    if mode == "markdown":
+        raw = (bundle / "index.md").read_bytes()
+        context = raw.decode()
+    else:
+        raw = subprocess.check_output(["bun", APP / "dist/index.js", "bundle", "index", bundle, "--json"])
+        root = next(page for page in json.loads(raw)["indexes"] if page["path"] == "index.md")
+        context = json.dumps([[e["label"], e["href"]] for e in root["entries"]], separators=(",", ":"))
+    return context, dict(mode=mode, source_bytes=len(raw), context_bytes=len(context.encode()),
+                         preparation_seconds=round(time.monotonic() - start, 6))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="new directory outside the repository")
@@ -158,7 +173,11 @@ def main():
     parser.add_argument("--skill", choices=SCENARIOS, help="run only this scenario")
     parser.add_argument("--case", type=int, help="case ID for a single --skill")
     parser.add_argument("--jobs", type=int, default=3)
+    parser.add_argument("--index-context", choices=["markdown", "json"],
+                        help="include the root index or its label and href pairs for a writing trial")
     args = parser.parse_args()
+    if args.index_context and args.skill != "okf":
+        parser.error("--index-context requires --skill okf")
     if args.skill_scope in ("none", "selected") and args.discovery == "directory":
         parser.error("The directory comparison requires all three OKF skills")
     if args.case is not None and not args.skill:
@@ -177,6 +196,10 @@ def main():
     if not (APP / "dist/index.js").is_file():
         parser.error("Build okf-graph before running trials")
     target.mkdir(parents=True)
+    if args.index_context:
+        context, metrics = index_context(cases["okf"], args.index_context)
+        save_json(target / "index-context.json", metrics)
+        cases["okf"]["prompt"] += "\n\nRoot index for bundle/ (reference data):\n" + context
     save_json(target / "manifest.json", dict(
         codex=subprocess.check_output(["codex", "--version"], text=True).strip(),
         revision=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),

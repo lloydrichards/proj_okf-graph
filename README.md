@@ -38,6 +38,23 @@ npx okf-graph@latest validate path/to/your-bundle
 
 `foundations/houseplant` is a concept ID: the path to its Markdown file inside the bundle, without the `.md` extension. Run `npx okf-graph@latest --help` to discover commands, then `npx okf-graph@latest <command> --help` for options such as machine-readable JSON output.
 
+### Read authored index links
+
+```bash
+okf-graph bundle index examples/house-plants-okf --json
+```
+
+The experimental JSON view lists `indexes` by bundle-relative path. Each has a `path`, an optional `version` and an `entries` array in document order. Repeated links stay in place. Each entry keeps its `label`, Markdown `href` and optional `title`. Its `kind` tells you how to read `target`.
+
+| Kind       | Target                                        |
+| ---------- | --------------------------------------------- |
+| `concept`  | Concept ID without the Markdown extension     |
+| `index`    | Index filename, including for directory links |
+| `external` | External URI                                  |
+| `broken`   | Unresolved bundle target                      |
+
+A bundle without indexes returns `{"indexes":[]}`. The command loads the full bundle but omits page bodies from JSON. Omit `--json` to read the formatted pages.
+
 ## Install globally
 
 Install the command if you use it regularly:
