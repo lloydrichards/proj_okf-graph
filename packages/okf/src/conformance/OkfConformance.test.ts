@@ -324,7 +324,7 @@ describe("OKF v0.2 conformance", () => {
             '> [guide]: ./notes/guide.md#use "start here"',
           ].join("\n"),
           "notes/index.md":
-            "[Local](guide.md) [Back](/index.md) [Missing](./lost.md#part)",
+            "[Local](guide.md) [Back](/index.md) [Home](../) [Root](/) [Missing](./lost.md#part)",
           "notes/guide.md": concept("type: Guide"),
         });
         const okf = yield* OkfService;
@@ -366,6 +366,8 @@ describe("OKF v0.2 conformance", () => {
         ).toMatchObject([
           { kind: "concept", target: "notes/guide" },
           { kind: "index", target: "index.md" },
+          { kind: "index", href: "../", target: "index.md" },
+          { kind: "index", href: "/", target: "index.md" },
           { kind: "broken", href: "./lost.md#part", target: "notes/lost" },
         ]);
         expect(Array.from(Graph.edges(graph.graph))).toEqual([]);
