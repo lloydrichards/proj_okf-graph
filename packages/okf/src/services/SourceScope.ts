@@ -53,6 +53,7 @@ export const openSourceScope = Effect.fn("openSourceScope")(function* (
   const inspect = Effect.fnUntraced(function* (
     input: string,
     directory = false,
+    boundaryDepth = 0,
   ): Effect.fn.Return<SourcePath> {
     if (!input.trim() || input.includes("\0")) return unknown("Invalid path");
     // A changed filename can contain a colon, e.g. build:linux.txt.
@@ -71,7 +72,11 @@ export const openSourceScope = Effect.fn("openSourceScope")(function* (
     for (const [index, part] of segments.entries()) {
       if (part === "" || part === ".") continue;
       if (part === "..") {
-        if (!parts.pop()) return outside("Outside repository");
+        if (parts.length === boundaryDepth)
+          return outside(
+            boundaryDepth ? "Outside bundle" : "Outside repository",
+          );
+        parts.pop();
         if (missing)
           return unknown("Missing directory before parent traversal");
         continue;
@@ -129,7 +134,11 @@ export const openSourceScope = Effect.fn("openSourceScope")(function* (
         return Effect.succeed(unknown("Invalid percent encoding"));
       const resourcePath = decoded.success;
       if (resourcePath.startsWith("/")) {
-        return inspect(location.path + resourcePath);
+        return inspect(
+          location.path + resourcePath,
+          false,
+          location.path === "." ? 0 : location.path.split("/").length,
+        );
       }
       const parent = conceptPath.slice(0, conceptPath.lastIndexOf("/") + 1);
       return inspect(location.path + "/" + parent + resourcePath);

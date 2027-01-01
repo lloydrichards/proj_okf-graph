@@ -48,6 +48,8 @@ it.effect(
       const scope = yield* openSourceScope(root, "docs/bundle");
       for (const resource of [
         "../../../other",
+        "/../dispatch.py",
+        "/%2E%2E/dispatch.py",
         "../../escape/file",
         "../../escape/../dispatch.py",
         "../../dangling",
