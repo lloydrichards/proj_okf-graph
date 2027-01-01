@@ -61,6 +61,8 @@ All three rename diffs preserved the fragment, source IDs and unrelated archive 
 
 To check cleanup separately from skill discovery, repeat the dispatch case with `--skill-scope selected`. In this run `okf-dream` used the lookup, identified Monday as the sole direct citation and checked the separate decision record. It flagged four retries in code versus two accepted in D-8 and left policy unchanged.
 
+After revising the cleanup description and writer handoff, we repeated the dispatch review with the default OKF catalog and `--replicates 3`. All three sessions consulted `okf` first, then loaded `okf-dream`, ran the lookup, identified Monday as the only direct citation and flagged the four-versus-two retry discrepancy. None edited the bundle. These runs demonstrate a successful handoff. They do not show that agents choose `okf-dream` first.
+
 ## Compare fresh-agent traces
 
 Build the CLI first. From the repository root, run the benchmark against the baseline skills. After changing the skill instructions, repeat the command with a new output directory. Use the same Codex CLI, model, reasoning effort, installed Bun and npm, and worker count in both rounds.
