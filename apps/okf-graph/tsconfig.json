@@ -8,6 +8,6 @@
     "declarationMap": false,
     "types": ["bun"]
   },
-  "include": ["src/**/*"],
+  "include": ["src/**/*", "evals/*.ts"],
   "exclude": ["node_modules", "dist"]
 }
