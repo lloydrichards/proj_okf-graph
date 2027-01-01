@@ -48,10 +48,12 @@ it.effect(
       const scope = yield* openSourceScope(root, "docs/bundle");
       for (const resource of [
         "../../../other",
+        "/../dispatch.py",
+        "/%2E%2E/dispatch.py",
         "../../escape/file",
         "../../escape/../dispatch.py",
         "../../dangling",
-        "/absolute",
+        "%2e%2e/%2e%2e/%2e%2e/private",
         "..\\outside",
       ]) {
         expect((yield* scope.resolveCitation("note.md", resource)).status).toBe(
@@ -63,6 +65,10 @@ it.effect(
         "//example.com/x",
         "file:///tmp/x",
         "#only",
+        "bad%zz",
+        "a%2Fb",
+        "%5cother",
+        "a%00",
         "../dispatch.py/x",
         "../",
       ]) {
@@ -99,6 +105,38 @@ it.effect(
         expect(yield* Effect.flip(openSourceScope(repo, bundle))).toMatchObject(
           { _tag: "SourceScopeError" },
         );
+      }
+    }).pipe(Effect.provide(NodeServices.layer)),
+);
+
+it.effect(
+  "resolves single-slash citations at the bundle and decodes URI paths just once",
+  () =>
+    Effect.gen(function* () {
+      const { root, fs } = yield* fixture;
+      const scope = yield* openSourceScope(root, "docs/bundle");
+      yield* fs.writeFileString(root + "/docs/bundle/policy.md", "policy");
+      yield* fs.writeFileString(root + "/run book.md", "guide");
+      expect(
+        yield* scope.resolveCitation("team/note.md", "/policy.md#review"),
+      ).toEqual({ status: "present", path: "docs/bundle/policy.md" });
+      expect(
+        yield* scope.resolveCitation("note.md", "../../run%20book.md?rev=1#L2"),
+      ).toEqual({ status: "present", path: "run book.md" });
+      expect(
+        yield* scope.resolveCitation("note.md", "/a%2520b%23c%3Fd"),
+      ).toEqual({ status: "missing", path: "docs/bundle/a%20b#c?d" });
+      expect(yield* scope.resolveFile("run%20book.md")).toEqual({
+        status: "missing",
+        path: "run%20book.md",
+      });
+      if (process.platform !== "win32") {
+        yield* fs.writeFileString(root + "/build:linux.txt", "build");
+        const literal = yield* scope.resolveFile("build:linux.txt");
+        expect(literal).toEqual({ status: "present", path: "build:linux.txt" });
+        expect(
+          yield* scope.resolveCitation("note.md", "../../build:linux.txt"),
+        ).toEqual(literal);
       }
     }).pipe(Effect.provide(NodeServices.layer)),
 );

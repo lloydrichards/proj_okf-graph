@@ -53,9 +53,15 @@ export const openSourceScope = Effect.fn("openSourceScope")(function* (
   const inspect = Effect.fnUntraced(function* (
     input: string,
     directory = false,
+    boundaryDepth = 0,
   ): Effect.fn.Return<SourcePath> {
     if (!input.trim() || input.includes("\0")) return unknown("Invalid path");
-    if (remote.test(input)) return unknown("Non-local resource");
+    // A changed filename can contain a colon, e.g. build:linux.txt.
+    if (
+      (directory && remote.test(input)) ||
+      /^[a-z][a-z0-9+.-]*:\/\//i.test(input)
+    )
+      return unknown("Non-local resource");
     if (input.startsWith("/") || input.includes("\\"))
       return outside("Expected a relative path");
     // Check each prefix before reducing "..". A symlink followed by ".."
@@ -66,7 +72,11 @@ export const openSourceScope = Effect.fn("openSourceScope")(function* (
     for (const [index, part] of segments.entries()) {
       if (part === "" || part === ".") continue;
       if (part === "..") {
-        if (!parts.pop()) return outside("Outside repository");
+        if (parts.length === boundaryDepth)
+          return outside(
+            boundaryDepth ? "Outside bundle" : "Outside repository",
+          );
+        parts.pop();
         if (missing)
           return unknown("Missing directory before parent traversal");
         continue;
@@ -115,10 +125,23 @@ export const openSourceScope = Effect.fn("openSourceScope")(function* (
       if (!file?.trim()) return Effect.succeed(unknown("No file in resource"));
       if (remote.test(file))
         return Effect.succeed(unknown("Non-local resource"));
-      if (file.startsWith("/"))
-        return Effect.succeed(outside("Expected a relative path"));
+      // Strip the fragment and query before decoding. Encoded separators
+      // must not turn one URI segment into multiple filesystem components.
+      if (/%(?:2f|5c|00)/i.test(file))
+        return Effect.succeed(unknown("Invalid encoded path"));
+      const decoded = Result.try(() => decodeURIComponent(file));
+      if (Result.isFailure(decoded))
+        return Effect.succeed(unknown("Invalid percent encoding"));
+      const resourcePath = decoded.success;
+      if (resourcePath.startsWith("/")) {
+        return inspect(
+          location.path + resourcePath,
+          false,
+          location.path === "." ? 0 : location.path.split("/").length,
+        );
+      }
       const parent = conceptPath.slice(0, conceptPath.lastIndexOf("/") + 1);
-      return inspect(location.path + "/" + parent + file);
+      return inspect(location.path + "/" + parent + resourcePath);
     },
   } as const;
 });
