@@ -125,3 +125,50 @@ it.effect(
       ]);
     }).pipe(Effect.provide(services)),
 );
+
+it.effect(
+  "matches authored URI paths even when optional citation metadata is invalid",
+  () =>
+    Effect.gen(function* () {
+      const { root, write } = yield* fixture;
+      yield* write("run book.md", "guide");
+      yield* write("bundle/policy.md", note("[]"));
+      yield* write(
+        "bundle/team/note.md",
+        note(
+          '[{resource: "/policy.md#review"}, {resource: "../../run%20book.md#L2", id: guide, last_modified: 2026-08-01}, {resource: ../../dispatch.py, id: 5}]',
+        ),
+      );
+      const { files, gaps } = yield* findAffectedSources(root, "bundle", [
+        "bundle/policy.md",
+        "run book.md",
+        "dispatch.py",
+      ]);
+      expect(files.map((f) => f.citations)).toEqual([
+        [{ concept: "team/note", index: 0, resource: "/policy.md#review" }],
+        [
+          {
+            concept: "team/note",
+            index: 1,
+            resource: "../../run%20book.md#L2",
+            sourceId: "guide",
+          },
+        ],
+        [{ concept: "team/note", index: 2, resource: "../../dispatch.py" }],
+      ]);
+      expect(gaps).toMatchObject([
+        {
+          file: "team/note.md",
+          index: 1,
+          status: "unexamined",
+          reason: "Invalid optional source metadata",
+        },
+        {
+          file: "team/note.md",
+          index: 2,
+          status: "unexamined",
+          reason: "Invalid optional source metadata",
+        },
+      ]);
+    }).pipe(Effect.provide(services)),
+);

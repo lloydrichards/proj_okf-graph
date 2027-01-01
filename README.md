@@ -58,16 +58,18 @@ okf-graph sources affected bundle --root apps/okf-graph/evals/dream-fixture \
 
 The Monday handover cites `dispatch.py`. The retry decision cites `decision-record.md`. Inspect both before deciding whether a change in code affects the accepted policy.
 
-This experimental lookup requires a local repository directory. Supply the bundle and each changed filename relative to `--root`. Repeat `--files` for both sides of a rename. Citations resolve from the concept directory, ignoring query strings and fragments. The command reads bundle Markdown and inspects file metadata. It skips symlinks below the root and never fetches remote resources.
+This experimental lookup requires a local repository directory. Supply the bundle and each changed filename relative to `--root`. Repeat `--files` for both sides of a rename. A citation starting with a single `/` resolves from the bundle root. Other local citations resolve from the concept directory. The lookup strips queries and fragments, decodes percent escapes once and preserves the original resource in each match. Changed filenames are literal.
 
-The `files` array follows input order. Each direct match includes a concept ID, zero-based `sources` index, original resource and optional source ID. `gaps` lists incomplete coverage across the whole bundle. Check it even when no citations match.
+Use a stable checkout. The lookup skips symlinks below the repository root, but a concurrent checkout or edit can replace a path between discovery and reading. Avoid running it while another process can change the tree. It never fetches remote resources.
 
-| Status         | Meaning                                                                       |
-| -------------- | ----------------------------------------------------------------------------- |
-| `present`      | A local file exists.                                                          |
-| `missing`      | A deleted or missing file can still match its former path.                    |
-| `out-of-scope` | A path crosses the boundary, uses a symlink or is absolute.                   |
-| `unexamined`   | The lookup could not inspect a path, page or citation, including remote URLs. |
+The `files` array follows input order. Each direct match includes a concept ID, zero-based `sources` index, original resource and optional source ID. `gaps` lists incomplete coverage across the whole bundle. A usable citation with invalid optional metadata appears in both the matches and the gaps. Check the gaps even when no citations match.
+
+| Status         | Meaning                                                                        |
+| -------------- | ------------------------------------------------------------------------------ |
+| `present`      | A local file exists.                                                           |
+| `missing`      | A deleted or missing file can still match its former path.                     |
+| `out-of-scope` | A path crosses the boundary, uses a symlink or names an absolute changed file. |
+| `unexamined`   | The lookup could not inspect a path, page or citation, including remote URLs.  |
 
 Omit `--json` for text. Missing matches and coverage gaps are successful reports. An invalid root or bundle directory exits with an error.
 
