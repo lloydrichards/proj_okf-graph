@@ -99,6 +99,22 @@ Omit the name to read or install all three skills in the order shown above. Bulk
 
 Each skill installs at `.agents/skills/<name>/SKILL.md` under the current directory or the repository selected by `--path`. If any selected skill file already exists, installation stops before writing. Pass `--force` to replace existing copies of the selected skills.
 
+### Review a handover before retiring it
+
+Ask `okf-dream` for a review only. To check the Monday handover in this repository’s [rotation example](./apps/okf-graph/evals/dream-fixture), run these optional commands from the repository root.
+
+```bash
+FIXTURE=apps/okf-graph/evals/dream-fixture
+bun start -- graph neighbors "$FIXTURE/bundle" monday --json
+git grep -nF 'monday.md' -- "$FIXTURE"
+bun start -- eval "$FIXTURE/bundle" --json
+bun start -- validate "$FIXTURE/bundle" --json
+```
+
+Check `incomingRelationships` for concept links and citations. Only the scratchpad links to Monday in the graph. The search also finds the bundle index and the [D-17 pager template](./apps/okf-graph/evals/dream-fixture/pager-template.md) outside the bundle. Keep a useful target for the pager or describe how to migrate it.
+
+The experimental `eval` command flags the retry budget as isolated even though the index lists it. Check the evidence before proposing a change. The [accepted decision](./apps/okf-graph/evals/dream-fixture/decision-record.md) allows two retries and the [implementation](./apps/okf-graph/evals/dream-fixture/dispatch.py) allows four. Flag the discrepancy for a decision. Validation describes the current files only.
+
 ## Learn more
 
 - [okf-graph on npm](https://www.npmjs.com/package/okf-graph)

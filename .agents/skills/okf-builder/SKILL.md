@@ -18,7 +18,7 @@ Use this skill when asked to:
 
 This skill pairs with:
 
-- **okf-validator** - Validate the bundle after building
+- **okf-validate** - Check the bundle with the published CLI. Use **okf-validator** for an additional editorial review when requested.
 - **okf-enricher** - Add rich descriptions after initial construction
 
 ## What is an OKF Bundle?
@@ -48,7 +48,7 @@ Per the OKF spec, only `type` is strictly required for validation:
 
 ### Strongly Recommended Fields
 
-Always include these for a high-quality bundle (the CLI validates without them but they are expected by consumers):
+Include these when the source supports them. The CLI accepts a concept with only a nonempty `type`.
 
 - **title** - Human-readable display name
 - **description** - Single sentence summary
@@ -62,7 +62,7 @@ Always include these for a high-quality bundle (the CLI validates without them b
 
 ### Reserved Filenames
 
-- **index.md** - Directory listing for progressive disclosure
+- **index.md** - Optional navigation for readers. Only the bundle root can declare `okf_version`.
 - **log.md** - Chronological update history (optional)
 
 ## Graph Modeling Principles
@@ -115,7 +115,7 @@ Good examples:
 ```markdown
 [Root Rot](/problems/root-rot.md "caused by")
 [Soil Moisture Check](/care/soil-moisture-check.md "diagnosed by")
-[Propagation](/propagation/index.md "child of")
+[Leaf Cuttings](/propagation/leaf-cuttings.md "requires")
 [Bright Indirect Light](/care/bright-indirect-light.md "requires")
 ```
 
@@ -269,13 +269,13 @@ For each concept, determine:
 
 Build relationships using standard markdown links:
 
-**Absolute links (recommended):**
+**Bundle-root links:**
 
 ```markdown
 See the [Authentication Guide](/guides/authentication.md) for details.
 ```
 
-**Relative links:**
+**Relative links (preferred):**
 
 ```markdown
 See the [related concept](../category/concept.md) for more.
@@ -310,7 +310,7 @@ to the target concept.
 
 ### 6. Create Index Files
 
-For each directory with multiple concepts, create an `index.md`:
+Add an `index.md` where a directory needs a reading path. Indexes are optional. Link to nested indexes from other indexes. Concept links should point to concepts.
 
 **Format:**
 
@@ -331,13 +331,13 @@ Brief description of what this directory contains.
 
 **Index files:**
 
-- Have NO frontmatter (they're navigation aids, not concepts)
+- Use plain Markdown for nested indexes. The root may start with YAML containing only `okf_version: "0.2"`.
 - Group related concepts under section headings
 - Use relative links
 - Include one-line descriptions (can match the concept's description)
 - Carry broad navigation that would be too noisy inside concept files
 
-Start with the root `index.md` and create nested indexes for subdirectories.
+Preserve existing index descriptions, entry order and version when adding a page.
 
 ### 7. Write Concept Files
 
@@ -374,8 +374,8 @@ Check each file as you create it:
 
 **Frontmatter:**
 
-- All four required fields present: `type`, `title`, `description`, `timestamp`
-- Timestamp is valid ISO 8601 format
+- Each concept has a nonempty `type`. Title, description and timestamp are optional.
+- Any timestamp uses ISO 8601 with an explicit UTC offset
 - YAML is well-formed (no syntax errors)
 
 **Structure:**
@@ -383,9 +383,9 @@ Check each file as you create it:
 - Frontmatter between `---` markers
 - Markdown body follows frontmatter
 - Cross-links use correct paths
-- Index files have no frontmatter
+- Only the root index may have frontmatter, limited to `okf_version`
 
-Run **okf-validator** when done to catch any issues.
+Run the repository’s bundle check when available. Report the CLI verdict and warnings separately from editorial suggestions. For validation-only requests, use **okf-validate**.
 
 ## Quality Guidelines
 
@@ -409,7 +409,7 @@ Run **okf-validator** when done to catch any issues.
 
 **Optimize for navigation:**
 
-- Create index files for directories with 3+ concepts
+- Consider indexes for directories with several concepts
 - Group related concepts in the same directory
 - Use descriptive filenames that match titles
 
@@ -432,7 +432,7 @@ Run **okf-validator** when done to catch any issues.
 ### Converting Existing Markdown Files
 
 1. Glob for all markdown files: `**/*.md`
-2. For each file:
+2. For each concept file (skip `index.md` and `log.md`):
    - Read the content
    - Check for existing frontmatter
    - Extract title from H1 or filename
@@ -440,7 +440,7 @@ Run **okf-validator** when done to catch any issues.
    - Add timestamp (current time)
    - Infer tags from directory path or content
    - Write back with complete frontmatter
-3. Create index files for each directory
+3. Add or update indexes where useful
 4. Validate the bundle
 
 ### Building from Scratch
@@ -481,14 +481,14 @@ Run **okf-validator** when done to catch any issues.
 
 - Extract from databases (use connectors like okf-sqlite, okf-bigquery)
 - Generate rich schema documentation (use okf-enricher after building)
-- Validate bundles (use okf-validator)
+- Validate bundles (use okf-validate)
 - Sync to external systems (out of scope)
 
 ## Output
 
 The result should be a valid OKF bundle ready for:
 
-- Validation with okf-validator
+- Validation with okf-validate
 - Enrichment with okf-enricher
 - Ingestion into RAG systems
 - Publishing as documentation
@@ -497,5 +497,5 @@ Tell the user:
 
 - Where the bundle was created
 - How many concepts were generated
-- Suggest running okf-validator to check for issues
+- Report the check you ran, the outcome and any remaining warnings
 - Suggest running okf-enricher to add richer descriptions

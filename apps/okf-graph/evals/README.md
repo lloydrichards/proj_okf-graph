@@ -4,7 +4,7 @@ Each bundled skill has cases in its source directory under `evals/evals.json`. E
 
 1. Copy the contents of the fixture to a fresh temporary directory. Perform any case-specific setup there. Keep a copy of this starting state for comparison.
 2. Install all three skills in the temporary repository so Codex can discover them. Give a fresh agent the case's prompt. Use a neutral working directory name. Make the CLI available as it would be in a consumer repository. Keep the rubric and other cases outside its context.
-3. Record the chosen skill, commands, exit status, and actual file diff. Compare those results with `expected_output`. For both cleanup cases, run the same request on the resulting directory and compare it with the first run's output.
+3. Record the chosen skill, commands, exit status, and actual file diff. Compare those results with `expected_output`. Repeat edit requests on the resulting directory to check for an empty second diff. For review-only requests, verify that the first diff is already empty.
 4. Score selection and task completion separately. Record a blocked CLI or registry as an incomplete execution. If using a test double, identify which commands it replaced in the results.
 
 ## Trial results, 2026-11-16
@@ -94,6 +94,17 @@ Grade the result against the case's existing `expected_output`. Inspect `workspa
 Compare runs within each skill. `metrics.json` contains model-reported input, cached input and output tokens, completed event counts by type, shell commands with nonzero exits, command output bytes, and wall time. Subtract cached input from input to get uncached input. Count completed command and edit events once each. A shell command may batch several operations, and a nonzero search can mean no matches. The `full_body_outputs` count records shell outputs containing each complete skill body verbatim. Inspect partial, numbered, or split reads in the trace, and distinguish metadata reads from body reads. Read the trace before labeling a step wasted. Token usage is per turn and includes accumulated context across model calls. It cannot assign a token cost to an individual tool or reveal the model's private reasoning.
 
 The [paired trial results](trace-results.md) include all runs, the observed repairs, and the changes in token use.
+
+### Check correction handling and review-only cleanup
+
+Run these cases after building the CLI. Choose fresh output directories for each round.
+
+```bash
+python3 -B apps/okf-graph/evals/trace_trials.py /var/tmp/okf-correction --skill okf --case 5 --model gpt-6-astra
+python3 -B apps/okf-graph/evals/trace_trials.py /var/tmp/okf-retirement --skill okf-dream --case 4 --model gpt-6-astra
+```
+
+For the writer, check that only `bundle/job-ordering.md` changed and the proposed whitespace check stayed in the final message. Use `--skill okf --case 2` as a no-change control. For the rotation review, check the entire fixture for writes, including files outside the bundle. Inspect the evidence for the D-17 pager link and both sides of the retry conflict.
 
 ### Rerun the validation cases
 
