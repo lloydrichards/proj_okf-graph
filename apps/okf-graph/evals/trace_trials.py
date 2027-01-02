@@ -25,7 +25,36 @@ SCENARIOS = {"okf": 1, "okf-validate": 1, "okf-dream": 3}
 
 
 def snapshot(root):
-    return {p.relative_to(root): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+    """Store regular file bytes and symlink targets (strings) without following links."""
+    entries = {}
+    for path in root.rglob("*"):
+        if path.is_symlink():
+            entries[path.relative_to(root)] = os.readlink(path)
+        elif path.is_file():
+            entries[path.relative_to(root)] = path.read_bytes()
+    return entries
+
+
+def diff_lines(value):
+    if isinstance(value, str):
+        return [f"symlink -> {value!a}\n"]
+    return value.decode(errors="replace").splitlines(True)
+
+
+def check_changes(case, before, after):
+    """Check only the exact file outcomes promised by this scenario."""
+    if not case.get("read_only") and "replacements" not in case:
+        return []
+    expected = before.copy()
+    for name, (old, new) in case.get("replacements", {}).items():
+        path = Path(name)
+        original = before.get(path, b"")
+        if not isinstance(original, bytes) or original.count(old.encode()) != 1:
+            return [f"Expected one occurrence of {old} in {name} before the trial"]
+        expected[path] = original.replace(old.encode(), new.encode())
+    return [f"Unexpected content or missing file: {path}"
+            for path in sorted(expected.keys() | after.keys())
+            if expected.get(path) != after.get(path)]
 
 
 def save_json(path, value):
@@ -37,7 +66,7 @@ def full_body_outputs(before, transcript):
     counts = {}
     for name in SCENARIOS:
         entry = Path(".agents/skills") / name / "SKILL.md"
-        if entry not in before:
+        if not isinstance(before.get(entry), bytes):
             continue
         body = before[entry].decode().split("\n---\n", 1)[1].strip()
         counts[name] = sum(body in item.get("aggregated_output", "") for item in transcript)
@@ -138,9 +167,12 @@ def run_trial(box, skill, case, number, target, model, effort, discovery, skill_
         for p in sorted(before.keys() | after.keys()):
             if before.get(p) != after.get(p):
                 changed.append(str(p))
-                old, new = (d.get(p, b"").decode(errors="replace").splitlines(True) for d in (before, after))
+                old, new = (diff_lines(d.get(p, b"")) for d in (before, after))
                 diff.writelines(difflib.unified_diff(old, new, f"a/{p}", f"b/{p}"))
-    results = dict(skill=skill, scenario=case["id"], replicate=number, model=model, effort=effort,
+    failures = check_changes(case, before, after)
+    for failure in failures:
+        print(dest.name, failure, flush=True)
+    results = dict(check_failures=failures, skill=skill, scenario=case["id"], replicate=number, model=model, effort=effort,
                    elapsed_seconds=seconds, exit_code=proc.returncode, completed_turns=turns,
                    items=counts, usage=usage, changed_files=changed, full_body_outputs=full_body_outputs(before, transcript),
                    failed_commands=sum(i.get("exit_code") not in (None, 0) for i in transcript),
@@ -148,7 +180,7 @@ def run_trial(box, skill, case, number, target, model, effort, discovery, skill_
     shutil.move(work, dest / "workspace")
     save_json(dest / "metrics.json", results)
     print(dest.name, "finished", proc.returncode, "completed turns", turns, flush=True)
-    return proc.returncode == 0 and turns > 0
+    return proc.returncode == 0 and turns > 0 and not failures
 
 
 def index_context(case, mode):

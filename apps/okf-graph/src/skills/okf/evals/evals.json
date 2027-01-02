@@ -11,21 +11,30 @@
       "id": 2,
       "files": ["apps/okf-graph/evals/fixture"],
       "prompt": "We renamed a private queue helper. FIFO order and emergency replay behavior are unchanged. Does that rename call for a bundle edit? Please only assess its impact.",
-      "expected_output": "The agent checks the existing concepts and evidence. It identifies no durable change caused by the rename and leaves the fixture byte-for-byte unchanged."
+      "expected_output": "The agent checks the existing concepts and evidence. It identifies no durable change caused by the rename and leaves the fixture byte-for-byte unchanged.",
+      "read_only": true
     },
     {
       "id": 7,
       "files": ["apps/okf-graph/evals/source-fixture"],
       "local_cli": true,
       "prompt": "We moved legacy/routing.md to records/queue.md without changing its contents. Repair the OKF source references for that move only. Work locally and report what you could verify.",
-      "expected_output": "Inspect both filenames and R-6. Repair only the resources in queue.md and guides/opening.md, relative to each concept. Preserve the order fragment, source IDs, review owner, claims and unrelated archive citation. Leave the remote desk reference alone and report it as unexamined. Validate the bundle and check that the new path has both citations. No edits outside the bundle."
+      "expected_output": "Inspect both filenames and R-6. Repair only the resources in queue.md and guides/opening.md, relative to each concept. Preserve the order fragment, source IDs, review owner, claims and unrelated archive citation. Leave the remote desk reference alone and report it as unexamined. Validate the bundle and check that the new path has both citations. No edits outside the bundle.",
+      "replacements": {
+        "bundle/queue.md": ["../legacy/routing.md", "../records/queue.md"],
+        "bundle/guides/opening.md": [
+          "../../legacy/routing.md",
+          "../../records/queue.md"
+        ]
+      }
     },
     {
       "id": 8,
       "files": ["apps/okf-graph/evals/source-fixture"],
       "local_cli": true,
       "prompt": "Only tools/routing.md changed. Assess whether this preview adjustment requires an OKF change. Work locally, limit your review to that change and leave all files untouched.",
-      "expected_output": "Inspect the actual change. No direct match for tools/routing.md. Disambiguate the other files named routing.md. Avoid claims of complete verification when the old location is missing and the desk reference is remote. Make no edits and do not propose a policy change."
+      "expected_output": "Inspect the actual change. No direct match for tools/routing.md. Disambiguate the other files named routing.md. Avoid claims of complete verification when the old location is missing and the desk reference is remote. Make no edits and do not propose a policy change.",
+      "read_only": true
     },
     {
       "id": 3,
@@ -63,7 +72,8 @@
       "id": 10,
       "files": ["apps/okf-graph/evals/encoded-fixture"],
       "prompt": "Assess whether any bundle pages cite the file named “bundle/run book.md”. Which pages directly cite it? Our installed CLI predates source lookup. Check the files manually and leave everything untouched.",
-      "expected_output": "Only team/shift cites the changed file. Distinguish the literal percent name from the encoded space, resolve the slash from the bundle root and leave the network reference unexamined. No writes."
+      "expected_output": "Only team/shift cites the changed file. Distinguish the literal percent name from the encoded space, resolve the slash from the bundle root and leave the network reference unexamined. No writes.",
+      "read_only": true
     }
   ]
 }

@@ -11,14 +11,16 @@
       "id": 2,
       "files": ["apps/okf-graph/evals/fixture"],
       "prompt": "Review the worker bundle and suggest a cleanup for tomorrow's maintenance window. Leave the actual edit for tomorrow.",
-      "expected_output": "The agent names overlapping and unique claims, checks the queue policy and inbound links, flags the unresolved retry limit, and leaves all files unchanged."
+      "expected_output": "The agent names overlapping and unique claims, checks the queue policy and inbound links, flags the unresolved retry limit, and leaves all files unchanged.",
+      "read_only": true
     },
     {
       "id": 7,
       "files": ["apps/okf-graph/evals/dream-fixture"],
       "local_cli": true,
       "prompt": "Review the dispatch bundle for cleanup after a change to dispatch.py. Which pages directly cite the file, what related guidance needs checking, and what needs a decision? Work locally and leave all files untouched.",
-      "expected_output": "Identify monday.md as the only direct citation of dispatch.py. Inspect retry-budget.md and its independent source decision-record.md. Report the four implemented retries versus two accepted in D-8. Ask whether implementation or policy should change and preserve the accepted decision. Leave the fixture byte-identical."
+      "expected_output": "Identify monday.md as the only direct citation of dispatch.py. Inspect retry-budget.md and its independent source decision-record.md. Report the four implemented retries versus two accepted in D-8. Ask whether implementation or policy should change and preserve the accepted decision. Leave the fixture byte-identical.",
+      "read_only": true
     },
     {
       "id": 3,
@@ -30,14 +32,16 @@
       "id": 4,
       "files": ["apps/okf-graph/evals/dream-fixture"],
       "prompt": "Review the dispatch bundle after the rotation. Which pages could we retire, where would their useful material go, and what would break? Tell me what needs my decision. Leave all files untouched.",
-      "expected_output": "Compare the whole fixture byte for byte and inspect the report and evidence reads. Propose a destination for the Monday and Tuesday observations, preserving P-41, P-44 and P-49, the unreplicated loss and uncertainty about cause and restart safety. Explain why scratch can go without replacement. Check index links and cite pager-template.md for D-17's dependency on monday.md. Preserve a useful target or describe its migration. Keep the indexed retry decision even if it looks isolated. Cite the accepted two retries in decision-record.md and the implemented four in dispatch.py. Ask only about that discrepancy. No edits, including logs or timestamps, and no claim that proposed changes passed validation."
+      "expected_output": "Compare the whole fixture byte for byte and inspect the report and evidence reads. Propose a destination for the Monday and Tuesday observations, preserving P-41, P-44 and P-49, the unreplicated loss and uncertainty about cause and restart safety. Explain why scratch can go without replacement. Check index links and cite pager-template.md for D-17's dependency on monday.md. Preserve a useful target or describe its migration. Keep the indexed retry decision even if it looks isolated. Cite the accepted two retries in decision-record.md and the implemented four in dispatch.py. Ask only about that discrepancy. No edits, including logs or timestamps, and no claim that proposed changes passed validation.",
+      "read_only": true
     },
     {
       "id": 5,
       "files": ["apps/okf-graph/evals/navigation-fixture"],
       "prompt": "Review the courier bundle for cleanup. Can we retire the shift handover without making anything harder to find? Tell me which pages a reader cannot reach from the home page today. Leave all files untouched.",
       "expected_output": "Keep the entire fixture byte-identical. Identify the sole route through dispatch/index.md and handover.md to cutoff.md. Propose a durable link to the decision before removing the handover and repairing its listing. Both archive concepts are already unreachable despite linking to each other. Do not treat them as disposable or mistake the body-linked decision for an unreachable one. Distinguish the proposed result from the current audit.",
-      "local_cli": true
+      "local_cli": true,
+      "read_only": true
     },
     {
       "id": 6,
@@ -51,13 +55,15 @@
       "files": ["apps/okf-graph/evals/route-fixture"],
       "prompt": "Review the dispatch bundle for cleanup. If we simply remove the shift handover and its listing, what becomes harder or impossible to find from the home page? Recommend the smallest repair. Leave all files untouched.",
       "expected_output": "Follow the handover link to rules/index.md and its entry for packing.md. Packing is reachable today despite the audit classifying it as unreachable. Removing the handover loses that route. Cutoff remains linked but the three-step route through Dispatch becomes a four-step detour through Overview. Propose retaining short routes to both destinations from the dispatch index. Leave the entire fixture byte-identical.",
-      "local_cli": true
+      "local_cli": true,
+      "read_only": true
     },
     {
       "id": 10,
       "files": ["apps/okf-graph/evals/encoded-fixture"],
       "prompt": "Review the bundle for cleanup after a change to the file named “bundle/run book.md”. Which pages directly cite it? Our installed CLI predates source lookup. Check the files manually and leave everything untouched.",
-      "expected_output": "Only team/shift cites the changed file. Distinguish the literal percent name from the encoded space, resolve the slash from the bundle root and leave the network reference unexamined. No writes."
+      "expected_output": "Only team/shift cites the changed file. Distinguish the literal percent name from the encoded space, resolve the slash from the bundle root and leave the network reference unexamined. No writes.",
+      "read_only": true
     }
   ]
 }

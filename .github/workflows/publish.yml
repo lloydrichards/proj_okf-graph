@@ -25,6 +25,7 @@ jobs:
       - run: bun run test
       - run: bun run build
       - run: bun run apps/okf-graph/dist/index.js --help
+      - run: python3 -B apps/okf-graph/evals/test_trials.py
 
   release:
     needs: validate
