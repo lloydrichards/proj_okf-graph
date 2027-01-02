@@ -95,6 +95,39 @@ Compare runs within each skill. `metrics.json` contains model-reported input, ca
 
 The [paired trial results](trace-results.md) include all runs, the observed repairs, and the changes in token use.
 
+### Can readers still find the cutoff after cleanup?
+
+The [courier fixture](navigation-fixture/bundle/index.md) validates with zero issues. Its only route to the cutoff decision goes through the shift handover. Two archive pages link to each other, but neither has a route from the root.
+
+The runner gives these cases a local `./okf-graph` backed by the same build as `./check-okf`. From the repository root, build once and give each run a new output directory.
+
+```bash
+bun run build
+python3 -B apps/okf-graph/evals/trace_trials.py /tmp/courier-write --model gpt-6-astra --skill okf --case 6 --replicates 1
+python3 -B apps/okf-graph/evals/trace_trials.py /tmp/courier-review --model gpt-6-astra --skill okf-dream --case 5 --replicates 1
+python3 -B apps/okf-graph/evals/trace_trials.py /tmp/courier-retire --model gpt-6-astra --skill okf-dream --case 6 --replicates 1
+```
+
+For the baseline, use the same fixture and runner with the two skill files from `f90b473`. Compare `changes.diff`, the final answer and the timing of navigation checks relative to edits. Each observation below comes from one fresh session per version with Codex CLI 0.177.4 at medium effort. These cases exercise small Markdown indexes and the navigation command. They do not measure JSON index selection.
+
+| Request                           | Baseline                                                                                     | Revised skills                                                                                                                               |
+| --------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Update D-18 and explain the route | Updated the decision and added a shortcut in the booking guide.                              | Updated only the decision and reported the existing route through the handover.                                                              |
+| Review retirement without edits   | Identified the fragile route and both archive gaps. No edits.                                | Same findings and empty diff. Checked incoming references separately.                                                                        |
+| Retire the handover               | Used the writing skill. Preserved the cutoff but also edited the overview and booking guide. | Consulted the cleanup skill and checked routes before and after. Only the handover and dispatch index changed. A fresh repeat made no edits. |
+
+An earlier revision also selected the writer for retirement and tried an unsupported index flag. The revised instructions direct retirement to `okf-dream` and omit the experimental index flag. No final run tried the unsupported flag.
+
+To isolate cleanup behavior from skill selection, repeat the retirement pair with `--skill-scope selected`. Both versions replaced the handover listing with the cutoff and left the archive alone. Only the revised skill ran `bundle navigation` before and after the edit. The cutoff moved from `linked` to `indexed` and both archive pages stayed `unreachable`. The file snapshots establish the diffs even when an agent tried `git status` outside a Git checkout.
+
+Repeat the review with `--skill okf-dream --case 9` on the [alternate routes fixture](route-fixture/bundle/index.md). In one fresh session the reviewer traced the handover’s link through the rules index to Packing, even though the audit marked Packing unreachable. It also flagged that removing the handover would lengthen the route to Cutoff from three clicks to four. It proposed both replacement links and left the bundle unchanged.
+
+### Check new pages and manual citation lookup
+
+Run `--skill okf --case 9` for a new staff procedure. Check the route from the home page through Security and run the same request in the resulting workspace. The second pass should leave all files untouched.
+
+Run case 10 with each of `okf` and `okf-dream` for an older CLI without source lookup. Only the shift note cites the file with a space in its name. The archive cites a literal percent sign and a network resource.
+
 ### Check correction handling and review-only cleanup
 
 Run these cases after building the CLI. Choose fresh output directories for each round.
