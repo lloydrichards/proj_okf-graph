@@ -1,5 +1,26 @@
 # okf-graph
 
+## 0.6.0
+
+### Minor Changes
+
+- e265af7: Trace how readers reach each concept from the root index with the experimental `okf-graph bundle navigation` command.
+
+  Run `okf-graph bundle navigation examples/house-plants-okf --json` to see which concepts need a body link and which have no route from the root.
+
+- 49ce5be: Find concepts that cite a changed file with the experimental `okf-graph sources affected` command.
+
+  Run `okf-graph sources affected .okf --root . --files src/dispatch.ts --json` to see direct citations and coverage gaps.
+
+### Patch Changes
+
+- 400dd64: Resolve Markdown reference links defined inside lists and blockquotes and use the first matching definition when labels repeat.
+- 4fb85d9: Resolve percent-encoded Markdown links and source citations consistently and keep network references out of the local graph.
+- c6aa4b8: The `okf` and `okf-dream` skills trace changed files to direct citations and check related decisions separately.
+- 9273a7a: The `okf` skill checks that new concepts are reachable in indexed bundles. The `okf-dream` skill checks which routes a cleanup would break. Both skills can trace encoded and bundle-relative citations manually when source lookup is unavailable.
+- a716b1d: The `okf` skill suggests checks for recurring mistakes in its handoff and keeps edits focused. The `okf-dream` skill cites both sources when decisions and implementation disagree.
+- a191d36: The `okf-dream` skill checks renamed sections separately from file validation and flags uncertain anchors for review.
+
 ## 0.5.0
 
 ### Minor Changes

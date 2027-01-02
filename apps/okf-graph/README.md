@@ -49,6 +49,30 @@ okf-graph --help
 
 GitHub tree URLs resolve the ref on each run and load the bundle into memory without creating a local checkout. For private repositories or authenticated API limits, set `GH_TOKEN` or `GITHUB_TOKEN` to a token with repository contents read access. Local directory inputs read the filesystem directly. Git URLs in the form `<repo>#<ref>:<path>` use the existing checkout cache.
 
+## Find concepts that cite changed files
+
+```bash
+okf-graph sources affected bundle --root apps/okf-graph/evals/dream-fixture \
+  --files dispatch.py --files decision-record.md --json
+```
+
+The Monday handover cites `dispatch.py`. The retry decision cites `decision-record.md`. Inspect both before deciding whether a change in code affects the accepted policy.
+
+This experimental lookup requires a local repository directory. Supply the bundle and each changed filename relative to `--root`. Repeat `--files` for both sides of a rename. A citation starting with a single `/` resolves from the bundle root. Other local citations resolve from the concept directory. The lookup strips queries and fragments, decodes percent escapes once and preserves the original resource in each match. Changed filenames are literal.
+
+Use a stable checkout. The lookup skips symlinks below the repository root, but a concurrent checkout or edit can replace a path between discovery and reading. Avoid running it while another process can change the tree. It never fetches remote resources.
+
+The `files` array follows input order. Each direct match includes a concept ID, zero-based `sources` index, original resource and optional source ID. `gaps` lists incomplete coverage across the whole bundle. A usable citation with invalid optional metadata appears in both the matches and the gaps. Check the gaps even when no citations match.
+
+| Status         | Meaning                                                                        |
+| -------------- | ------------------------------------------------------------------------------ |
+| `present`      | A local file exists.                                                           |
+| `missing`      | A deleted or missing file can still match its former path.                     |
+| `out-of-scope` | A path crosses the boundary, uses a symlink or names an absolute changed file. |
+| `unexamined`   | The lookup could not inspect a path, page or citation, including remote URLs.  |
+
+Omit `--json` for text. Missing matches and coverage gaps are successful reports. An invalid root or bundle directory exits with an error.
+
 ## Choose an OKF skill
 
 | Skill          | When to use it                                                                        |
@@ -75,6 +99,22 @@ Omit the name to read or install all three skills in the order shown above. Bulk
 
 Each skill installs at `.agents/skills/<name>/SKILL.md` under the current directory or the repository selected by `--path`. If any selected skill file already exists, installation stops before writing. Pass `--force` to replace existing copies of the selected skills.
 
+### Review a handover before retiring it
+
+Ask `okf-dream` for a review only. To check the Monday handover in this repository’s [rotation example](./apps/okf-graph/evals/dream-fixture), run these optional commands from the repository root.
+
+```bash
+FIXTURE=apps/okf-graph/evals/dream-fixture
+bun start -- graph neighbors "$FIXTURE/bundle" monday --json
+git grep -nF 'monday.md' -- "$FIXTURE"
+bun start -- eval "$FIXTURE/bundle" --json
+bun start -- validate "$FIXTURE/bundle" --json
+```
+
+Check `incomingRelationships` for concept links and citations. Only the scratchpad links to Monday in the graph. The search also finds the bundle index and the [D-17 pager template](./apps/okf-graph/evals/dream-fixture/pager-template.md) outside the bundle. Keep a useful target for the pager or describe how to migrate it.
+
+The experimental `eval` command flags the retry budget as isolated even though the index lists it. Check the evidence before proposing a change. The [accepted decision](./apps/okf-graph/evals/dream-fixture/decision-record.md) allows two retries and the [implementation](./apps/okf-graph/evals/dream-fixture/dispatch.py) allows four. Flag the discrepancy for a decision. Validation describes the current files only.
+
 ## Learn more
 
 - [okf-graph on npm](https://www.npmjs.com/package/okf-graph)
@@ -94,6 +134,26 @@ bun test
 ```
 
 The repository includes [`examples/house-plants-okf`](./examples/house-plants-okf), a sample bundle for local exploration.
+
+## Trace reading routes from the root index
+
+```bash
+okf-graph bundle navigation examples/house-plants-okf
+okf-graph bundle navigation examples/house-plants-okf --json
+```
+
+This experimental audit shows one route per reachable concept. For example, a reader can find `care/chilling-injury.md` through `index.md`, `foundations/index.md` and the body of `foundations/acclimation.md`.
+
+| Access        | How the reader finds the concept                                       |
+| ------------- | ---------------------------------------------------------------------- |
+| `direct`      | The root index links to it.                                            |
+| `indexed`     | Following links to nested indexes leads to a listing.                  |
+| `linked`      | The reader must follow at least one concept body link after a listing. |
+| `unreachable` | The audit found no supported route. The JSON route is `null`.          |
+
+Listings take priority. The audit first follows the fewest index links, then explores body links from all listings, preferring fewer body links. Authored order breaks ties. Directory links in indexes can lead to another index. Only links to other concepts count in concept bodies. Trace body links to indexes manually before treating a page as unreachable. Citations, log entries and directory membership add no routes.
+
+JSON sorts concepts by ID and reports counts for each group. Route steps are bundle-relative filenames. A missing root returns `status: "no-root"` and the total concept count. An empty root makes every concept unreachable. Both are successful audits and leave validation and graph results unchanged.
 
 ## Explore other OKF bundles
 
