@@ -10,6 +10,23 @@ from trace_trials import APP, ROOT, SKILLS, check_changes, snapshot
 
 
 class TrialChecks(unittest.TestCase):
+    def test_renamed_sections_need_review_without_changing_page_validity(self):
+        probe = json.loads(subprocess.check_output(["bun", APP / "evals/heading-links.ts"]))
+        results = probe["results"]
+        self.assertEqual([(r["source"], r["line"], r["href"]) for r in results if r["status"] == "review"],
+                         [("shift.md", 7, "./runbook.md#recover"), ("runbook.md", 7, "#recover")])
+        self.assertEqual([r["href"] for r in results if r["status"] == "unknown"], ["./legacy.md#legacy"])
+        self.assertEqual({r["href"] for r in results if r["status"] == "found"}, {
+            "./runbook.md#restore-service", "./runbook.md#check-1", "./runbook.md#stop-now",
+            "./runbook.md#retry", "./runbook.md#caf",
+        })
+        formatted = next(r for r in results if r["href"] == "./runbook.md#stop-now")
+        self.assertEqual(formatted["authored"], "[Formatted](./runbook.md#stop-n&#111;w)")
+        bundle = APP / "evals/heading-fixture/bundle"
+        verdict = json.loads(subprocess.check_output(["bun", APP / "dist/index.js", "validate", bundle, "--json"]))
+        self.assertTrue(verdict["valid"])
+        self.assertEqual(verdict["issues"], [])
+
     def test_packaged_skills_match_their_sources(self):
         for name in ("okf", "okf-validate", "okf-dream"):
             with self.subTest(skill=name):

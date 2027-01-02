@@ -58,6 +58,7 @@ Include these when the source supports them. The CLI accepts a concept with only
 
 - **tags** - YAML list for categorization
 - **resource** - Canonical URI identifying the underlying asset
+- **sources** - Evidence supporting the concept, with one `resource` per entry
 - **content_hash** - Structural hash for tracking changes (auto-generated)
 
 ### Reserved Filenames
@@ -247,9 +248,7 @@ For each concept, determine:
 
 **Timestamp:**
 
-- Use current time in ISO 8601 format: `YYYY-MM-DDTHH:MM:SSZ`
-- Use UTC timezone
-- Effect has `DateTime` in the standard library for this
+Use an ISO 8601 timestamp with an explicit UTC offset when the source or bundle convention supplies one. Preserve existing timestamps on a no-op. Only refresh `generated.at` for material edits in bundles that track it.
 
 **Tags:**
 
@@ -258,12 +257,20 @@ For each concept, determine:
 - Keep to 3-5 tags per concept
 - Use lowercase, hyphenated format: `data-modeling`, `typescript`
 
-**Resource:**
+**Identity and evidence**
 
-- For local files: `file:///absolute/path/to/file`
-- For URLs: full URL including scheme
-- For other resources: appropriate URI scheme
-- Optional - only include if there's a canonical external resource
+Use top-level `resource` only for the asset’s own canonical URI. Cite supporting files in `sources[].resource` so a reviewer can trace a changed file to this page. For a concept at `bundle/security/badges.md` backed by `policy.md` in the repository root, use this frontmatter.
+
+```yaml
+---
+type: Procedure
+sources:
+  - id: d24
+    resource: ../../policy.md#lost-badges
+---
+```
+
+On a stable checkout, `okf-graph sources affected bundle --root . --files policy.md --json` should find `security/badges`. Relative citations start at the concept directory. A leading slash starts at the bundle root. Preserve IDs and fragments when moving pages. Leave remote evidence unexamined unless separately authorized.
 
 ### 5. Cross-Link Related Concepts
 
@@ -437,10 +444,10 @@ Run the repository’s bundle check when available. Report the CLI verdict and w
    - Check for existing frontmatter
    - Extract title from H1 or filename
    - Generate description from first paragraph or summary
-   - Add timestamp (current time)
+   - Keep existing timestamps on unchanged content
    - Infer tags from directory path or content
-   - Write back with complete frontmatter
-3. Add or update indexes where useful
+   - Write only the necessary changes, preserving custom fields
+3. In an indexed bundle, verify a route from the root to each new page. Add a relevant link when needed and within scope
 4. Validate the bundle
 
 ### Building from Scratch

@@ -58,6 +58,7 @@ Start with the root index if present. Read relevant entries, then inspect the af
 
 - Flag empty or placeholder descriptions and summaries that just repeat the title. Check inconsistent type names against local usage before suggesting a correction. Preserve custom metadata.
 - Trace an actual reading task from an index or a known entry page. Check whether a reader can find the destination through nested indexes or a focused concept. Explain which route is missing.
+- For section links, check the actual heading in the intended renderer. The graph resolves the page only. Keep an uncertain fragment separate from a missing page and from CLI findings.
 - Inspect a realistic neighborhood before recommending changes to a hub. Move broad lists into indexes where useful. Keep causal, diagnostic and dependency links in concepts. Reciprocal links need a reason in each direction.
 
 ```bash
