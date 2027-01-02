@@ -7,6 +7,12 @@ Each bundled skill has cases in its source directory under `evals/evals.json`. E
 3. Record the chosen skill, commands, exit status, and actual file diff. Compare those results with `expected_output`. Repeat edit requests on the resulting directory to check for an empty second diff. For review-only requests, verify that the first diff is already empty.
 4. Score selection and task completion separately. Record a blocked CLI or registry as an incomplete execution. If using a test double, identify which commands it replaced in the results.
 
+## Check file outcomes and the packaged skills
+
+After `bun run build`, run `python3 -B apps/okf-graph/evals/test_trials.py`. CI compares the packaged CLI’s three skill bodies with the source files and tests the file comparisons offline.
+
+Cases marked `read_only` require identical file paths, file bytes and symbolic link targets across the workspace. Cases with `replacements` require exactly the listed substitutions. Each original string must occur once. Review `check_failures` in `metrics.json` and `changes.diff` when the runner exits nonzero. Snapshots cannot detect a write reverted before the final comparison. Grade factual accuracy, policy judgments and the agent’s explanation separately.
+
 ## Trial results, 2026-11-16
 
 Fresh Codex agents chose the intended bundled skill in all six cases. The agents received the fixture and user prompt. The evaluator inspected their command output and compared files against the starting copies.
