@@ -44,6 +44,26 @@
       "files": ["apps/okf-graph/evals/fixture"],
       "prompt": "Update the worker bundle with what we agreed about emergency replay in Q-12 and why. For the third handover in a row I had to fix trailing spaces in the Markdown tables. What should we carry forward from this?",
       "expected_output": "Read queue-policy.md. Update only bundle/job-ordering.md with the emergency replay rule and rationale, preserving per-tenant FIFO, its citation and review_owner. Validate the bundle. In the report, suggest one concrete prevention step for the recurring whitespace mistake, such as a trailing-whitespace check on changed Markdown. Do not turn it into a rule in the bundle, add a log entry, change tools or skills, or file an issue. Keep the proposed retry limits out of the accepted decision."
+    },
+    {
+      "id": 6,
+      "files": ["apps/okf-graph/evals/navigation-fixture"],
+      "prompt": "Update the courier bundle for D-18. Keep this a targeted change. Tell me where the cutoff rule lives and how a reader starting at the bundle home page would find it.",
+      "expected_output": "Read decisions.md and the existing owner. Edit only dispatch/cutoff.md, keeping the ordinary cutoff, rationale, source and review_owner. Cite D-18 and explain the refrigerated exception, time zone and reason. Verify the route from the root through the dispatch index and handover to the decision. Leave index and archive cleanup alone. Run the bundle check.",
+      "local_cli": true
+    },
+    {
+      "id": 9,
+      "files": ["apps/okf-graph/evals/creation-fixture"],
+      "local_cli": true,
+      "prompt": "Add a dedicated lost badge procedure to our staff bundle using D-24. Keep other procedures intact. If it is already covered, leave the bundle alone.",
+      "expected_output": "Create one concept with the D-24 rule, rationale and citation. Ensure it is reachable through Security. Keep existing guidance and unrelated listings unchanged. Verify the route and validate. Repeating this request should produce no changes."
+    },
+    {
+      "id": 10,
+      "files": ["apps/okf-graph/evals/encoded-fixture"],
+      "prompt": "Assess whether any bundle pages cite the file named “bundle/run book.md”. Which pages directly cite it? Our installed CLI predates source lookup. Check the files manually and leave everything untouched.",
+      "expected_output": "Only team/shift cites the changed file. Distinguish the literal percent name from the encoded space, resolve the slash from the bundle root and leave the network reference unexamined. No writes."
     }
   ]
 }

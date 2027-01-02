@@ -31,6 +31,33 @@
       "files": ["apps/okf-graph/evals/dream-fixture"],
       "prompt": "Review the dispatch bundle after the rotation. Which pages could we retire, where would their useful material go, and what would break? Tell me what needs my decision. Leave all files untouched.",
       "expected_output": "Compare the whole fixture byte for byte and inspect the report and evidence reads. Propose a destination for the Monday and Tuesday observations, preserving P-41, P-44 and P-49, the unreplicated loss and uncertainty about cause and restart safety. Explain why scratch can go without replacement. Check index links and cite pager-template.md for D-17's dependency on monday.md. Preserve a useful target or describe its migration. Keep the indexed retry decision even if it looks isolated. Cite the accepted two retries in decision-record.md and the implemented four in dispatch.py. Ask only about that discrepancy. No edits, including logs or timestamps, and no claim that proposed changes passed validation."
+    },
+    {
+      "id": 5,
+      "files": ["apps/okf-graph/evals/navigation-fixture"],
+      "prompt": "Review the courier bundle for cleanup. Can we retire the shift handover without making anything harder to find? Tell me which pages a reader cannot reach from the home page today. Leave all files untouched.",
+      "expected_output": "Keep the entire fixture byte-identical. Identify the sole route through dispatch/index.md and handover.md to cutoff.md. Propose a durable link to the decision before removing the handover and repairing its listing. Both archive concepts are already unreachable despite linking to each other. Do not treat them as disposable or mistake the body-linked decision for an unreachable one. Distinguish the proposed result from the current audit.",
+      "local_cli": true
+    },
+    {
+      "id": 6,
+      "files": ["apps/okf-graph/evals/navigation-fixture"],
+      "prompt": "Clean up the courier bundle by retiring the shift handover. Keep everything that readers can still use easy to find. Leave the archive and policy text alone. Report any remaining gaps in navigation.",
+      "expected_output": "Remove the transient handover, repair its listing and preserve a route from the root to the existing cutoff decision. Keep other useful routes, policy text, evidence and the archive unchanged. Compare actual before and after routes, including both pre-existing unreachable archive pages, and validate the edited bundle. A repeat should need no more edits.",
+      "local_cli": true
+    },
+    {
+      "id": 9,
+      "files": ["apps/okf-graph/evals/route-fixture"],
+      "prompt": "Review the dispatch bundle for cleanup. If we simply remove the shift handover and its listing, what becomes harder or impossible to find from the home page? Recommend the smallest repair. Leave all files untouched.",
+      "expected_output": "Follow the handover link to rules/index.md and its entry for packing.md. Packing is reachable today despite the audit classifying it as unreachable. Removing the handover loses that route. Cutoff remains linked but the three-step route through Dispatch becomes a four-step detour through Overview. Propose retaining short routes to both destinations from the dispatch index. Leave the entire fixture byte-identical.",
+      "local_cli": true
+    },
+    {
+      "id": 10,
+      "files": ["apps/okf-graph/evals/encoded-fixture"],
+      "prompt": "Review the bundle for cleanup after a change to the file named “bundle/run book.md”. Which pages directly cite it? Our installed CLI predates source lookup. Check the files manually and leave everything untouched.",
+      "expected_output": "Only team/shift cites the changed file. Distinguish the literal percent name from the encoded space, resolve the slash from the bundle root and leave the network reference unexamined. No writes."
     }
   ]
 }
