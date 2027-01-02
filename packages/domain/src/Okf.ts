@@ -5,6 +5,7 @@ import {
   Graph,
   Option,
   pipe,
+  Result,
   Schema,
   SchemaGetter,
 } from "effect";
@@ -398,18 +399,29 @@ export type OkfGraph = {
   readonly unresolvedLinks: ReadonlyArray<UnresolvedLink>;
 };
 
-const resolveConceptResource = (
+/** Separate URI syntax from file names before resolving against a bundle or checkout. */
+export const parseReference = (resource: string) => {
+  const file = resource.split(/[?#]/u, 1)[0] ?? "";
+  if (/^(?:[a-z][a-z0-9+.-]*:|git@[^/:]+:|\/\/)/i.test(file))
+    return { kind: "external" } as const;
+  // Decoding must never introduce a path separator or NUL.
+  if (/%(?:2f|5c|00)/i.test(file))
+    return { kind: "invalid", reason: "Invalid encoded path" } as const;
+  const decoded = Result.try(() => decodeURIComponent(file));
+  return Result.isFailure(decoded)
+    ? ({ kind: "invalid", reason: "Invalid percent encoding" } as const)
+    : ({ kind: "local", path: decoded.success } as const);
+};
+
+/** Resolve a decoded path inside the bundle. Keep directory aliases for index listings. */
+export const bundleTarget = (
   sourceId: string,
-  resource: string,
+  path: string,
 ): string | undefined => {
-  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/u.test(resource)) return undefined;
-  const path = resource.split(/[?#]/u, 1)[0];
-  if (path === undefined || path === "") return undefined;
-  const segments = (
-    path.startsWith("/")
-      ? path.slice(1)
-      : `${sourceId.slice(0, sourceId.lastIndexOf("/") + 1)}${path}`
-  ).split("/");
+  if (path === "") return sourceId;
+  if (path.includes("\\") || path.includes("\0")) return undefined;
+  const parent = sourceId.slice(0, sourceId.lastIndexOf("/") + 1);
+  const segments = (path.startsWith("/") ? path : parent + path).split("/");
   const normalized: Array<string> = [];
   for (const segment of segments) {
     if (segment === "" || segment === ".") continue;
@@ -418,7 +430,9 @@ const resolveConceptResource = (
       normalized.pop();
     } else normalized.push(segment);
   }
-  return normalized.join("/").replace(/\.md$/u, "");
+  const target = normalized.join("/");
+  if (path.endsWith("/")) return target ? target + "/" : "";
+  return target.replace(/\.md$/u, "");
 };
 
 /** Derives the graph representation solely from an already decoded bundle. */
@@ -468,10 +482,9 @@ export const graphFromBundle = (bundle: Bundle): OkfGraph => {
       }
 
       for (const provenanceSource of concept.metadata.sources) {
-        const targetId = resolveConceptResource(
-          concept.id,
-          provenanceSource.resource,
-        );
+        const reference = parseReference(provenanceSource.resource);
+        if (reference.kind !== "local" || !reference.path.trim()) continue;
+        const targetId = bundleTarget(concept.id, reference.path);
         if (targetId === undefined) continue;
         const target = nodeIndex.get(targetId);
         if (target === undefined) continue;

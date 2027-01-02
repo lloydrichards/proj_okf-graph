@@ -5,6 +5,7 @@ import { dirname } from "node:path";
 import { DateTime, Effect, FileSystem, Graph, Layer } from "effect";
 import {
   BundleInvalid,
+  findAffectedSources,
   GitHubTreeDefault,
   MarkdownService,
   OkfService,
@@ -157,6 +158,75 @@ describe("OKF v0.2 conformance", () => {
   });
 
   describe("§6 and §11 — links", () => {
+    it.effect(
+      "matches graph citations, authored links and changed filenames after decoding once",
+      () =>
+        Effect.gen(function* () {
+          const root = yield* makeBundle({
+            "index.md":
+              "[Book](run%20book.md#read) [Literal](run%2520book.md) [Remote](//sudo.md) [Notes](git@work.md) [Repo](git@host:notes.git)",
+            "run book.md": concept("type: Note"),
+            "run%20book.md": concept("type: Note"),
+            "git@work.md": concept("type: Note"),
+            "sudo.md": concept("type: Note"),
+            "team/ref.md": concept(
+              'type: Note\nsources: [{resource: "/run%20book.md?x=1#read"}, {resource: "//sudo.md"}]',
+              "[Book](../run%20book.md) [Remote](//sudo.md)",
+            ),
+          });
+          const okf = yield* OkfService;
+          const { bundle, graph } = yield* okf.make(root);
+          expect(bundle.indexFiles[0]?.entries).toMatchObject([
+            { kind: "concept", href: "run%20book.md#read", target: "run book" },
+            { kind: "concept", target: "run%20book" },
+            { kind: "external", target: "//sudo.md" },
+            { kind: "concept", target: "git@work" },
+            { kind: "external", target: "git@host:notes.git" },
+          ]);
+          expect(
+            Array.from(Graph.edges(graph.graph), ([, edge]) => [
+              edge.data.kind,
+              edge.data.targetId,
+            ]),
+          ).toEqual([
+            ["concept-link", "run book"],
+            ["citation", "run book"],
+          ]);
+          const report = yield* findAffectedSources(root, ".", [
+            "run book.md",
+            "run%20book.md",
+            "sudo.md",
+          ]);
+          expect(
+            report.files.map((file) => file.citations.map((c) => c.resource)),
+          ).toEqual([["/run%20book.md?x=1#read"], [], []]);
+          expect(report.gaps).toMatchObject([
+            { resource: "//sudo.md", status: "unexamined" },
+          ]);
+          expect((yield* okf.validate(root)).issues).toEqual([]);
+        }).pipe(Effect.provide(TestLayer)),
+    );
+
+    it.effect(
+      "does not turn malformed escapes or encoded separators into local edges",
+      () =>
+        Effect.gen(function* () {
+          const root = yield* makeBundle({
+            "a/b.md": concept("type: Note"),
+            "a%2Fb.md": concept("type: Note"),
+            "bad%zz.md": concept("type: Note"),
+            "ref.md": concept(
+              'type: Note\nsources: [{resource: "a%2Fb.md"}, {resource: "bad%zz.md"}, {resource: "/%2e%2e/a/b.md"}]',
+              "[Separator](a%2Fb.md) [Bad](bad%zz.md) [Outside](/%2e%2e/a/b.md)",
+            ),
+          });
+          const okf = yield* OkfService;
+          const { graph } = yield* okf.make(root);
+          expect(Array.from(Graph.edges(graph.graph))).toEqual([]);
+          expect(graph.unresolvedLinks).toHaveLength(3);
+        }).pipe(Effect.provide(TestLayer)),
+    );
+
     it.effect.each([
       { kind: "bundle-relative", target: "/target.md" },
       { kind: "relative", target: "../target.md" },
