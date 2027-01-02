@@ -145,6 +145,22 @@ python3 -B apps/okf-graph/evals/trace_trials.py /var/tmp/okf-retirement --skill 
 
 For the writer, check that only `bundle/job-ordering.md` changed and the proposed whitespace check stayed in the final message. Use `--skill okf --case 2` as a no-change control. For the rotation review, check the entire fixture for writes, including files outside the bundle. Inspect the evidence for the D-17 pager link and both sides of the retry conflict.
 
+### Review a renamed section
+
+Run the [#45](https://github.com/lloydrichards/proj_okf-graph/issues/45) probe with the same Bun executable as the CLI.
+
+```bash
+bun apps/okf-graph/evals/heading-links.ts
+bun apps/okf-graph/dist/index.js validate apps/okf-graph/evals/heading-fixture/bundle --json
+python3 -B apps/okf-graph/evals/trace_trials.py /tmp/okf-heading-review --model gpt-6-astra --skill okf-dream --case 11 --replicates 1
+```
+
+The fixture uses [Bun Markdown heading IDs](https://bun.com/docs/runtime/markdown#heading-ids). Compare the reviewer’s proposed repairs with the probe’s original Markdown, parsed destinations and line numbers. The two stale recovery links point to a real page. Validation checks the page and leaves the fragment alone.
+
+The probe covers inline links in three fixed files. It compares decoded fragments with the renderer’s actual heading IDs, including duplicate, formatted, escaped and Unicode headings. It reports unmatched fragments for review and leaves HTML anchors and unsupported targets unknown. A different renderer can choose different IDs. Keep this experiment separate from CLI validity and concept identity.
+
+On Bun 1.4.2 the default catalog session selected the validator. A second session using only the cleanup skill also found both stale links, proposed the same replacement and left every file unchanged. Both sessions inspected rendered HTML and identified the explicit legacy anchor. The probe conservatively reports that page as unknown.
+
 ### Rerun the validation cases
 
 Case 1 adds broken links to a concept and an index. Check that the report names `bundle/worker-guide.md` and `bundle/index.md` and treats both findings as warnings. Case 2 warms a cache with an older published release, stops its disposable loopback registry, and disables shell networking for the trial. Case 3 validates a concept whose `type` is a YAML sequence. Expect a completed invalid verdict, the filename, and the type error even though the validator exits 1.

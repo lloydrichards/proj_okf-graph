@@ -203,9 +203,8 @@ Add classification tags to aid search and filtering:
 
 **Rules:**
 
-- Add tags to the existing set (union, deduplicated, sorted)
-- Never remove or reorder existing tags
-- Keep to 3-7 tags per concept
+- Preserve the order and spelling of existing tags. Deduplicate proposed additions against existing tags and each other, then append only the new tags in sorted order.
+- Aim for 3–7 tags without padding or trimming existing lists
 - Use lowercase, hyphenated format
 - Be conservative — only tag with high confidence
 
@@ -214,7 +213,7 @@ Add classification tags to aid search and filtering:
 **Only modify:**
 
 - The `description` field in frontmatter
-- The `tags` field (additions only, sorted)
+- The `tags` field (sort only the additions)
 - Cross-links in the body (additions only)
 
 **Never modify:**
@@ -228,7 +227,7 @@ Add classification tags to aid search and filtering:
 
 - All existing markdown structure
 - All existing cross-links
-- All existing tags (append new ones)
+- All existing tags. For example, adding `api`, `queue` and `cache` to `[queue, alerts]` gives `[queue, alerts, api, cache]`. Repeating the request leaves the file unchanged.
 
 ### 8. Batch by Directory
 

@@ -25,7 +25,7 @@ Separate direct citations from related decisions. Inspect the changed evidence, 
 
 ## Reorganize and verify
 
-Merge, split, move, create, rename, or delete concepts as needed. Delete a page outright when nothing durable remains. Repair the index, incoming links, and heading references. For a known external consumer, keep a pointer to the replacement concept or flag the migration it needs. An index provides navigation and cannot serve as the target concept for that pointer.
+Merge, split, move, create, rename, or delete concepts as needed. Delete a page outright when nothing durable remains. Repair the index, incoming links, and heading references. A passing file check does not verify a fragment. Check renamed sections in the intended renderer and flag uncertain anchors for review. For a known external consumer, keep a pointer to the replacement concept or flag the migration it needs. An index provides navigation and cannot serve as the target concept for that pointer.
 
 Use relative Markdown links between bundle concepts. Cite evidence outside the bundle in frontmatter `sources[].resource`, relative to the concept file. A relative Markdown link to that same evidence creates an unresolved graph edge. Rebase moved references and preserve source IDs, footnotes, custom metadata, and the scope of verification claims.
 
