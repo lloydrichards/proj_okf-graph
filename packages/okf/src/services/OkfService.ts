@@ -1,4 +1,6 @@
 import {
+  bundleTarget,
+  parseReference,
   type Concept,
   ConceptFrontmatter,
   ConceptLink,
@@ -93,39 +95,29 @@ export class OkfService extends Context.Service<OkfService>()(
       const md = yield* MarkdownService;
       const sourceResolver = yield* SourceResolver;
 
-      const parentDir = (id: string) =>
-        pipe(
-          id,
-          Str.lastIndexOf("/"),
-          Option.map((i) => Str.slice(0, i)(id)),
-          Option.getOrElse(() => ""),
-        );
-
       const classifyLink =
         (conceptId: string, knownIds: ReadonlySet<string>) =>
         (link: RawLink) => {
-          if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(link.target)) {
+          const reference = parseReference(link.target);
+          if (reference.kind === "external") {
             return ConceptLink.cases.external.make({
               target: link.target,
               label: link.label,
               relation: link.title,
             });
           }
-          const pathTarget = link.target.split(/[?#]/, 1)[0] ?? "";
-          const relativeTarget = pathTarget.startsWith("/")
-            ? pathTarget.slice(1)
-            : pathTarget.length === 0
-              ? conceptId
-              : path.join(parentDir(conceptId), pathTarget);
-          const resolvedId = pipe(relativeTarget, Str.replace(/\.md$/, ""));
-          return knownIds.has(resolvedId)
+          const resolvedId =
+            reference.kind === "local"
+              ? bundleTarget(conceptId, reference.path)
+              : undefined;
+          return resolvedId !== undefined && knownIds.has(resolvedId)
             ? ConceptLink.cases.internal.make({
                 target: resolvedId,
                 label: link.label,
                 relation: link.title,
               })
             : ConceptLink.cases.broken.make({
-                target: resolvedId,
+                target: resolvedId ?? link.target,
                 relation: link.title,
               });
         };
@@ -374,8 +366,6 @@ export class OkfService extends Context.Service<OkfService>()(
           indexPaths.set(index.path.replace(/\.md$/, ""), index.path);
           const directory = index.path.replace(/index\.md$/, "");
           indexPaths.set(directory, index.path);
-          // Relative links to the root normalize to "./", while "/" becomes "".
-          if (directory === "") indexPaths.set("./", index.path);
         }
         const navigationTargets = new Set([...knownIds, ...indexPaths.keys()]);
         const indexFiles: ReadonlyArray<IndexFile> = parsedIndexes.map(

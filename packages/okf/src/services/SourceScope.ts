@@ -1,3 +1,4 @@
+import { parseReference } from "@repo/domain/Okf";
 import { Data, Effect, FileSystem, Path, Result } from "effect";
 
 /** A repository-relative file, or a reason the reference cannot be matched. */
@@ -121,18 +122,14 @@ export const openSourceScope = Effect.fn("openSourceScope")(function* (
     resolveFile: (file: string) => inspect(file),
     /** Resolve a Markdown concept's sources[].resource, retaining the original elsewhere. */
     resolveCitation: (conceptPath: string, resource: string) => {
-      const file = resource.split(/[?#]/u, 1)[0];
-      if (!file?.trim()) return Effect.succeed(unknown("No file in resource"));
-      if (remote.test(file))
+      const reference = parseReference(resource);
+      if (reference.kind === "external")
         return Effect.succeed(unknown("Non-local resource"));
-      // Strip the fragment and query before decoding. Encoded separators
-      // must not turn one URI segment into multiple filesystem components.
-      if (/%(?:2f|5c|00)/i.test(file))
-        return Effect.succeed(unknown("Invalid encoded path"));
-      const decoded = Result.try(() => decodeURIComponent(file));
-      if (Result.isFailure(decoded))
-        return Effect.succeed(unknown("Invalid percent encoding"));
-      const resourcePath = decoded.success;
+      if (reference.kind === "invalid")
+        return Effect.succeed(unknown(reference.reason));
+      const resourcePath = reference.path;
+      if (!resourcePath.trim())
+        return Effect.succeed(unknown("No file in resource"));
       if (resourcePath.startsWith("/")) {
         return inspect(
           location.path + resourcePath,
