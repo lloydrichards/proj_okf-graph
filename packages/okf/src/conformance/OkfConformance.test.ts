@@ -208,6 +208,45 @@ describe("OKF v0.2 conformance", () => {
     );
 
     it.effect(
+      "keeps file citations distinct from concept IDs and directory aliases",
+      () =>
+        Effect.gen(function* () {
+          const root = yield* makeBundle({
+            "index.md":
+              "[Guide](guide/%2e) [Parent](guide/child/%2e%2e) [Page](guide.md)",
+            "guide/index.md": "[Home](%2e%2e)",
+            "guide/child/index.md": "",
+            "guide.md": concept("type: Note"),
+            "run book": "Raw notes",
+            "run book.md": concept("type: Note"),
+            "ref.md": concept(
+              'type: Note\nsources: [{resource: "run%20book"}]',
+            ),
+          });
+          const okf = yield* OkfService;
+          const { bundle, graph } = yield* okf.make(root);
+          const entries = (path: string) =>
+            bundle.indexFiles.find((index) => index.path === path)?.entries;
+          expect(entries("index.md")).toMatchObject([
+            { kind: "index", target: "guide/index.md" },
+            { kind: "index", target: "guide/index.md" },
+            { kind: "concept", target: "guide" },
+          ]);
+          expect(entries("guide/index.md")).toMatchObject([
+            { kind: "index", target: "index.md" },
+          ]);
+          const report = yield* findAffectedSources(root, ".", [
+            "run book",
+            "run book.md",
+          ]);
+          expect(report.files.map((file) => file.citations.length)).toEqual([
+            1, 0,
+          ]);
+          expect(Array.from(Graph.edges(graph.graph))).toEqual([]);
+        }).pipe(Effect.provide(TestLayer)),
+    );
+
+    it.effect(
       "does not turn malformed escapes or encoded separators into local edges",
       () =>
         Effect.gen(function* () {

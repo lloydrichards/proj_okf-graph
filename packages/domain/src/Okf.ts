@@ -413,12 +413,8 @@ export const parseReference = (resource: string) => {
     : ({ kind: "local", path: decoded.success } as const);
 };
 
-/** Resolve a decoded path inside the bundle. Keep directory aliases for index listings. */
-export const bundleTarget = (
-  sourceId: string,
-  path: string,
-): string | undefined => {
-  if (path === "") return sourceId;
+const bundleFile = (sourceId: string, path: string): string | undefined => {
+  if (path === "") return sourceId + ".md";
   if (path.includes("\\") || path.includes("\0")) return undefined;
   const parent = sourceId.slice(0, sourceId.lastIndexOf("/") + 1);
   const segments = (path.startsWith("/") ? path : parent + path).split("/");
@@ -431,13 +427,20 @@ export const bundleTarget = (
     } else normalized.push(segment);
   }
   const target = normalized.join("/");
-  if (path.endsWith("/")) return target ? target + "/" : "";
-  return target.replace(/\.md$/u, "");
+  if (/(?:^|\/)\.{0,2}$/u.test(path)) return target ? target + "/" : "";
+  return target;
 };
+
+/** Resolve a decoded Markdown target to a concept ID or an index directory alias. */
+export const bundleTarget = (sourceId: string, path: string) =>
+  bundleFile(sourceId, path)?.replace(/\.md$/u, "");
 
 /** Derives the graph representation solely from an already decoded bundle. */
 export const graphFromBundle = (bundle: Bundle): OkfGraph => {
   const nodeIndex = new Map<string, Graph.NodeIndex>();
+  const idsByFile = new Map(
+    bundle.concepts.map((concept) => [concept.path, concept.id]),
+  );
   const graph = Graph.directed<ConceptNode, ConceptEdge>((mutable) => {
     for (const concept of bundle.concepts) {
       nodeIndex.set(
@@ -484,7 +487,9 @@ export const graphFromBundle = (bundle: Bundle): OkfGraph => {
       for (const provenanceSource of concept.metadata.sources) {
         const reference = parseReference(provenanceSource.resource);
         if (reference.kind !== "local" || !reference.path.trim()) continue;
-        const targetId = bundleTarget(concept.id, reference.path);
+        // Citations identify files. An extensionless resource can be a separate asset.
+        const file = bundleFile(concept.id, reference.path);
+        const targetId = file === undefined ? undefined : idsByFile.get(file);
         if (targetId === undefined) continue;
         const target = nodeIndex.get(targetId);
         if (target === undefined) continue;
