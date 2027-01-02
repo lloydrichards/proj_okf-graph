@@ -135,6 +135,26 @@ bun test
 
 The repository includes [`examples/house-plants-okf`](./examples/house-plants-okf), a sample bundle for local exploration.
 
+## Trace reading routes from the root index
+
+```bash
+okf-graph bundle navigation examples/house-plants-okf
+okf-graph bundle navigation examples/house-plants-okf --json
+```
+
+This experimental audit shows one route per reachable concept. For example, a reader can find `care/chilling-injury.md` through `index.md`, `foundations/index.md` and the body of `foundations/acclimation.md`.
+
+| Access        | How the reader finds the concept                                       |
+| ------------- | ---------------------------------------------------------------------- |
+| `direct`      | The root index links to it.                                            |
+| `indexed`     | Following links to nested indexes leads to a listing.                  |
+| `linked`      | The reader must follow at least one concept body link after a listing. |
+| `unreachable` | The audit found no supported route. The JSON route is `null`.          |
+
+Listings take priority. The audit first follows the fewest index links, then explores body links from all listings, preferring fewer body links. Authored order breaks ties. Directory links in indexes can lead to another index. Only links to other concepts count in concept bodies. Trace body links to indexes manually before treating a page as unreachable. Citations, log entries and directory membership add no routes.
+
+JSON sorts concepts by ID and reports counts for each group. Route steps are bundle-relative filenames. A missing root returns `status: "no-root"` and the total concept count. An empty root makes every concept unreachable. Both are successful audits and leave validation and graph results unchanged.
+
 ## Explore other OKF bundles
 
 The official Open Knowledge Format repository includes several OKF v0.2 bundles covering different domains and graph shapes:

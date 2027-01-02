@@ -4,6 +4,7 @@ import { Command } from "effect/cli";
 import { Box } from "effect-boxes";
 import { bundlePath } from "../args";
 import { MarkdownBox } from "../component/ui/Markdown";
+import { navigation } from "./navigation";
 
 export const index = Command.make("index", { bundlePath }, ({ bundlePath }) =>
   Effect.gen(function* () {
@@ -57,6 +58,6 @@ export const bundle = Command.make("bundle", { bundlePath }, ({ bundlePath }) =>
     yield* Console.log(content);
   }),
 ).pipe(
-  Command.withSubcommands([index]),
+  Command.withSubcommands([index, navigation]),
   Command.withDescription("Commands for working with OKF bundles"),
 );

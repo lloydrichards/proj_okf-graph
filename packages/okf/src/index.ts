@@ -1,3 +1,7 @@
+export {
+  analyzeIndexNavigation,
+  type IndexNavigation,
+} from "./evaluation/IndexNavigation";
 export { analyzeGraphImpact } from "./evaluation/GraphImpact";
 export * from "./services/EvaluationService";
 export {
